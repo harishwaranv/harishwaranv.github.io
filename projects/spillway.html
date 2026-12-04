@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Spillway: an adaptive API traffic shield combining nested priority load shedding, AIMD concurrency control, and atomic Redis Lua slot metering.">
+  <title>Spillway | Harishwaran Vijayakumar</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="../index.html">Harishwaran Vijayakumar</a>
+
+    <nav aria-label="Main navigation">
+      <a href="../engineer.html">Engineer</a>
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../connect.html">Connect</a>
+    </nav>
+  </header>
+
+  <main class="page-content project-detail">
+    <p><a href="../projects.html">projects</a></p>
+
+    <h1>spillway, an adaptive api traffic shield</h1>
+
+    <p class="project-subtitle">dec, 2026</p>
+
+    <p>
+      Static rate limiters assume backend capacity stays constant. In
+      production, available capacity shifts whenever databases slow down,
+      connection pools fill up, or traffic spikes unexpectedly.
+    </p>
+
+    <p>
+      Under simple FIFO queueing, a surge or slow query can let high-volume,
+      lower-priority requests occupy worker connections while critical paths
+      like checkout or payments wait behind them, driving tail latency up
+      and triggering retry storms.
+    </p>
+
+    <p>
+      Spillway is a reverse-proxy traffic shield built with Node.js,
+      TypeScript, Hono, Upstash Redis, and a Next.js control room. It pairs
+      nested priority load shedding with adaptive concurrency control and
+      atomic distributed slot metering.
+    </p>
+
+    <h2>why static limits break under congestion</h2>
+
+    <p>
+      Even when total request volume fits within a static rate limit, a
+      slower downstream database increases time in flight and can saturate
+      shared pools. Rejecting or delaying traffic without awareness of
+      priority or live latency treats background analytics and critical
+      transactions as equally expendable.
+    </p>
+
+    <p>
+      Spillway enforces protection at the edge before requests reach the
+      upstream service, returning HTTP 503 with a Retry-After header when
+      a request exceeds its allowed capacity band.
+    </p>
+
+    <h2>nested priority bands</h2>
+
+    <p>
+      Rather than carving out rigid, isolated pools that sit idle during
+      normal traffic, Spillway uses nested saturation thresholds across
+      three priority tiers: critical (100% of the active concurrency limit),
+      standard (85%), and background (65%).
+    </p>
+
+    <p>
+      Requests are classified by route prefix—such as checkout and payment
+      routes as critical, or analytics and recommendations as background—or
+      explicitly via the X-Priority header. As congestion builds, lower
+      tiers shed first so higher-priority paths retain headroom longer.
+    </p>
+
+    <h2>aimd adaptive concurrency control</h2>
+
+    <p>
+      Every 500 ms, the AIMD controller evaluates the p95 latency of
+      completed requests over that sampling window against a 150 ms target.
+      If p95 latency reaches or exceeds 150 ms, the concurrency limit
+      backs off multiplicatively (by 0.7x, down to a floor of 5 slots).
+    </p>
+
+    <p>
+      When latency stays below 150 ms and active in-flight utilization is at
+      least 50% of the current limit, it probes upward by one slot (up to a
+      ceiling of 100 slots). Requiring at least 50% utilization avoids
+      drifting upward during quiet periods and over-admitting sudden bursts.
+    </p>
+
+    <h2>atomic redis lua metering and crash safety</h2>
+
+    <p>
+      When multiple proxy instances sit in front of a shared upstream,
+      local counters can drift out of sync. Spillway acquires and releases
+      inflight slots using atomic Lua scripts in Upstash Redis, with a
+      30-second TTL lease so a crashed worker cannot permanently strand
+      capacity.
+    </p>
+
+    <p>
+      When Redis credentials are not configured, the proxy falls back to an
+      in-memory meter for local development and automated test runs.
+    </p>
+
+    <h2>surge benchmark and chaos control room</h2>
+
+    <p>
+      A benchmark script models a 48-worker surge against an upstream with an
+      18-connection database pool across mixed critical, standard, and
+      background traffic. Compared with unprotected FIFO queueing, Spillway
+      lowered critical p50 latency from 456 ms to 56 ms and p95 latency
+      from 472 ms to 156 ms while completing more critical requests in the
+      same window.
+    </p>
+
+    <p>
+      The project also includes a Next.js control room backed by a 250 ms
+      server-sent events stream, with real-time AIMD and p95 charts,
+      presets for flash-sale spikes and database slowdowns, and admin
+      endpoints to adjust chaos parameters or reset state.
+    </p>
+
+    <h2>scope and operational notes</h2>
+
+    <p>
+      Spillway is built as a single deployable service where the Hono
+      server handles proxying, telemetry streaming, health and readiness
+      probes, and static hosting for the exported Next.js frontend.
+    </p>
+
+    <p>
+      Like any admission-control layer, its guarantees depend on accurate
+      priority rules, sensible latency targets, and proper handling of
+      503 responses and retries by upstream callers.
+    </p>
+
+    <p>
+      <a href="https://github.com/harishwaranvijayakumar-code/spillway"
+         target="_blank"
+         rel="noopener noreferrer">
+        explore the code on github
+      </a>
+    </p>
+
+    <p><a href="../projects.html">← back to projects</a></p>
+  </main>
+</body>
+</html>
