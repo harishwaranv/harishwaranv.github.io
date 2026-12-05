@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Readloom: a read-your-own-writes consistency proxy tracking per-session LSN watermarks and enforcing an atomic Redis Lua LSN gate.">
+  <title>Readloom | Harishwaran Vijayakumar</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="../index.html">Harishwaran Vijayakumar</a>
+
+    <nav aria-label="Main navigation">
+      <a href="../engineer.html">Engineer</a>
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../connect.html">Connect</a>
+    </nav>
+  </header>
+
+  <main class="page-content project-detail">
+    <p><a href="../projects.html">projects</a></p>
+
+    <h1>readloom, a read-your-own-writes consistency proxy</h1>
+
+    <p class="project-subtitle">dec, 2026</p>
+
+    <p>
+      Asynchronously replicated databases scale read throughput by
+      offloading queries to read replicas, but replication lag means a
+      client can immediately read stale state after completing a write.
+    </p>
+
+    <p>
+      Forcing every read onto the primary node avoids stale reads at the
+      cost of replica scalability, while serving all reads from lagging
+      replicas violates read-your-own-writes expectations for active
+      writers.
+    </p>
+
+    <p>
+      Readloom is a consistency proxy built with TypeScript, Node.js,
+      Nest.js, Express.js, Upstash Redis, and a Next.js control deck. It
+      tracks monotonic per-session log sequence numbers and evaluates an
+      atomic Redis Lua LSN gate on every read to serve caught-up replicas
+      and promote lagging reads to the primary only when needed.
+    </p>
+
+    <h2>monotonic session watermarks and control plane</h2>
+
+    <p>
+      Each write to the primary node commits the mutation and advances
+      both the primary LSN and the caller's session LSN watermark, while
+      replicas follow asynchronously over a WAL stream.
+    </p>
+
+    <p>
+      Readloom separates orchestration from wire routing across a Nest.js
+      control plane and an Express.js wire plane, exposing policy,
+      traffic, and reset controls alongside read, write, health, and
+      telemetry routes.
+    </p>
+
+    <h2>atomic lua lsn gate and session isolation</h2>
+
+    <p>
+      Before sending a read to a read replica, a single Lua script
+      compares the session's required LSN against the replica's applied
+      LSN within the configured stale-gap allowance.
+    </p>
+
+    <p>
+      When a session's LSN exceeds the replica watermark plus the allowed
+      gap, the read is promoted to the primary; sessions without a newer
+      write watermark keep hitting replicas at full throughput. When Redis
+      credentials are omitted, it falls back to an in-memory engine with
+      the same gate behavior.
+    </p>
+
+    <h2>replica-lag benchmark and control deck</h2>
+
+    <p>
+      A benchmark across 24 concurrent session workers running 15
+      write-then-read cycles each (360 writes and 360 reads) under 350 ms
+      injected replica lag compared an eventual replica baseline against
+      strong read-your-own-writes mode. Eventual routing saw 27 of 360
+      stale reads (7.50%), while Readloom eliminated stale reads to 0 of
+      360 (0.00%), served 330 reads (91.67%) from replicas, promoted 30
+      reads (8.33%) to the primary, and reduced p99 latency from 53.08 ms
+      to 33.61 ms.
+    </p>
+
+    <p>
+      The project includes a Next.js static UI streamed over a 250 ms
+      server-sent events feed, providing a 16-operation lag duel on the
+      landing view and a live replica control deck for policy tuning,
+      lag profiles, and synthetic load.
+    </p>
+
+    <h2>scope and operational notes</h2>
+
+    <p>
+      Readloom compiles into a single deployable Node.js service where the
+      Express wire plane serves read/write traffic, SSE telemetry, and
+      the exported Next.js frontend.
+    </p>
+
+    <p>
+      Because primary promotion trades replica offload for primary load
+      during severe replication lag, real deployments still require
+      tuning max stale gap allowances and monitoring replica lag under
+      sustained write bursts.
+    </p>
+
+    <p>
+      <a href="https://github.com/harishwaranvijayakumar-code/readloom"
+         target="_blank"
+         rel="noopener noreferrer">
+        explore the code on github
+      </a>
+    </p>
+
+    <p><a href="../projects.html">← back to projects</a></p>
+  </main>
+</body>
+</html>
