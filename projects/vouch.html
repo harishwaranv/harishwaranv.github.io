@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vouch: a deterministic RAG grounding and claim attribution proxy verifying atomic claims with Redis Lua circuit-breaking.">
+  <title>Vouch | Harishwaran Vijayakumar</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="../index.html">Harishwaran Vijayakumar</a>
+
+    <nav aria-label="Main navigation">
+      <a href="../engineer.html">Engineer</a>
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../connect.html">Connect</a>
+    </nav>
+  </header>
+
+  <main class="page-content project-detail">
+    <p><a href="../projects.html">projects</a></p>
+
+    <h1>vouch, a deterministic rag grounding and claim attribution proxy</h1>
+
+    <p class="project-subtitle">dec, 2026</p>
+
+    <p>
+      Retrieval-augmented generation pipelines still surface fabricated
+      numbers, invented identifiers, and unsupported assertions when
+      model outputs drift away from retrieved context.
+    </p>
+
+    <p>
+      Invoking a second LLM judge on every response adds latency and
+      cost, while leaving unverified claims intact risks misleading
+      downstream users.
+    </p>
+
+    <p>
+      Vouch is a grounding proxy built with TypeScript, Node.js, Nest.js,
+      Express.js, Upstash Redis, and a Next.js control deck. It splits
+      candidate answers into atomic claims, checks numeric, identifier,
+      and lexical overlap against source chunks, quarantines unverified
+      statements, and tracks per-pipeline health via a Redis Lua
+      circuit-breaker.
+    </p>
+
+    <h2>claim decomposition and span entailment</h2>
+
+    <p>
+      Multi-sentence answers are broken into individual factual claims so
+      a single unsupported clause does not discard verified statements in
+      the same response.
+    </p>
+
+    <p>
+      Vouch extracts numbers, percentages, currencies, and identifiers
+      from each claim and requires matching spans in attributed source
+      chunks alongside lexical overlap above the configured threshold.
+    </p>
+
+    <h2>atomic lua audit and circuit-breaker</h2>
+
+    <p>
+      Grounding metrics and consecutive hallucinated turns are recorded
+      atomically in Redis Lua so per-pipeline circuit-breaker state stays
+      consistent under concurrent load.
+    </p>
+
+    <p>
+      When consecutive ungrounded turns cross the configured limit, the
+      breaker trips for that pipeline while preserving session isolation
+      and falling back to an in-memory store when Redis credentials are
+      not set.
+    </p>
+
+    <h2>hallucination benchmark and control deck</h2>
+
+    <p>
+      A benchmark across 24 concurrent workers running 15 turns each
+      (360 turns and 720 claims under a 40% hallucination injection rate)
+      compared an unguarded bypass baseline against strict quarantine
+      mode. The baseline leaked 340 of 720 unverified claims (47.22%)
+      with 102.93 ms p99 latency, while Vouch delivered all 380 grounded
+      claims, quarantined 340 of 340 unverified claims (100.00%, 0 leaked),
+      and reduced p99 latency to 45.41 ms.
+    </p>
+
+    <p>
+      The project includes a Next.js static UI streamed over a 250 ms
+      server-sent events feed, featuring a 12-turn grounding duel on the
+      landing view and a live claim attribution deck for policy tuning,
+      synthetic load, and resets.
+    </p>
+
+    <h2>scope and operational notes</h2>
+
+    <p>
+      Vouch compiles into a single deployable Node.js service where the
+      Express wire plane serves verification endpoints, SSE telemetry, and
+      the exported Next.js frontend.
+    </p>
+
+    <p>
+      Because lexical and span matching relies on explicit surface overlap
+      and numeric/identifier checks, paraphrased claims with low overlap
+      or subtle semantic shifts still require careful threshold tuning and
+      complementary evaluation.
+    </p>
+
+    <p>
+      <a href="https://github.com/harishwaranvijayakumar-code/vouch"
+         target="_blank"
+         rel="noopener noreferrer">
+        explore the code on github
+      </a>
+    </p>
+
+    <p><a href="../projects.html">← back to projects</a></p>
+  </main>
+</body>                                          
+</html>                              
