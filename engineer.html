@@ -1,67 +1,328 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineer | Harishwaran Vijayakumar</title>
+  <meta
+    name="description"
+    content="Engineering philosophy, technical stack, and background of Harishwaran Vijayakumar."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .eng-hero {
+      padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(2.5rem, 5vw, 4rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: start;
+      border-bottom: 1px solid var(--border-subtle);
+    }
 
-    <title>Engineer | Harishwaran Vijayakumar</title>
-    <meta name="description" content="My approach to product-minded software engineering and building dependable software.">
+    .eng-eyebrow {
+      display: inline-block;
+      margin-bottom: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
 
-    <link rel="stylesheet" href="styles.css"> 
+    .eng-title {
+      font-size: clamp(2.35rem, 4.8vw, 3.85rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      color: var(--ink-primary);
+    }
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    .profile-card {
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      padding: 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      max-width: 440px;
+    }
+
+    .profile-card__img {
+      width: 84px;
+      height: 104px;
+      border-radius: 10px;
+      object-fit: cover;
+      object-position: center;
+      flex-shrink: 0;
+    }
+
+    .profile-card__name {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .profile-card__edu {
+      margin-top: 0.2rem;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .profile-card__stat {
+      margin-top: 0.45rem;
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+    }
+
+    .eng-narrative {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .eng-narrative p {
+      font-size: 1.04rem;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+    }
+
+    .eng-narrative p:first-child {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .pillars-section {
+      padding-block: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .pillars-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .pillars-header h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .pillar-card {
+      min-height: 310px;
+      cursor: default;
+    }
+
+    .pillar-card:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .pillar-card__body {
+      margin-block: 1.35rem;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--ink-primary);
+    }
+
+    .eng-cta-bar {
+      margin-top: 2.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .eng-cta-bar p {
+      font-size: 0.98rem;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 960px) {
+      .eng-hero {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-    <header class="site-header">
-        <a class="site-name" href="index.html">Harishwaran Vijayakumar</a>
+  <header class="site-header site-header--light container">
+    <a href="index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
 
-        <nav class="site-nav">
-            <a href="engineer.html" aria-current="page">Engineer</a>
-            <a href="projects.html">Projects</a>
-            <a href="connect.html">Connect</a>
-        </nav>
-    </header>
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="index.html" class="nav-pill__link">Home</a>
+      <a href="engineer.html" class="nav-pill__link" aria-current="page">Engineer</a>
+      <a href="projects.html" class="nav-pill__link">Projects</a>
+      <a href="connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
 
-    <main class="page-content">
-        <h1>engineer</h1>
+  <main class="container">
+    <section class="eng-hero" aria-labelledby="engineer-heading">
+      <div>
+        <span class="eng-eyebrow">Engineer Profile &middot; Chennai, India</span>
+        <h1 id="engineer-heading" class="eng-title">
+          Product-minded systems. Built to hold under load.
+        </h1>
 
+        <div class="profile-card">
+          <img
+            class="profile-card__img"
+            src="assets/profile.jpeg"
+            alt="Portrait of Harishwaran Vijayakumar"
+            width="84"
+            height="104"
+          />
+          <div>
+            <div class="profile-card__name">Harishwaran Vijayakumar</div>
+            <div class="profile-card__edu">
+              B.Tech. in Artificial Intelligence &amp; Data Science<br />
+              Anna University &middot; 2024–2028
+            </div>
+            <span class="profile-card__stat">CGPA 8.70 / 10 &middot; SYSTEMS &amp; AI INFRA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="eng-narrative">
         <p>
-            i'm interested in how good products are built, from
-            understanding the problem to engineering a solution that
-            people can actually use.
+          I care about how dependable software is built—from isolating why a real
+          problem is hard to engineering an architecture that holds up under
+          unexpected conditions.
+        </p>
+        <p>
+          When developing backend and AI infrastructure, I focus on the seams where
+          systems break: how they handle partial failures, enforce consistency across
+          replicas, coordinate background workers, and bound tail latency during surges.
+        </p>
+        <p>
+          I learn by building complete end-to-end systems, making explicit design
+          trade-offs, and validating every hypothesis with deterministic fault
+          injection and reproducible latency benchmarks.
         </p>
 
-        <p>
-            i like starting with real problems, figuring out why they
-            are difficult, and exploring what a useful solution should
-            look like before deciding how to build it.
-        </p>
+        <div class="proof-pills">
+          <span class="proof-pill proof-pill--amber">
+            SINGLE-ROUNDTRIP REDIS LUA &middot; MONOTONIC FENCING &middot; 250 MS SSE TELEMETRY
+          </span>
+          <span class="proof-pill proof-pill--lime">
+            15 COMPLETE SYSTEMS VALIDATED WITH MULTI-WORKER CHAOS BENCHMARKS
+          </span>
+        </div>
+      </div>
+    </section>
 
-        <p>
-            when developing software, i'm drawn to the details that
-            make a product dependable: how it handles failures,
-            manages data, coordinates background work, and behaves
-            under unexpected conditions.
-        </p>
+    <section class="pillars-section" aria-label="Core Engineering Domains">
+      <div class="pillars-header">
+        <h2>How I Build</h2>
+        <span class="eng-eyebrow" style="margin-bottom: 0;">ARCHITECTURE &amp; TOOLING</span>
+      </div>
 
-        <p>
-            i learn by building complete projects, making design
-            decisions, testing assumptions, and understanding the
-            trade-offs behind the systems i create.
-        </p>
+      <div class="projects-grid">
+        <article class="project-card project-card--lime pillar-card">
+          <div class="project-card__top">
+            <span class="project-card__name">AI Runtimes &amp; Evals</span>
+            <span class="meta-item__label">01</span>
+          </div>
+          <p class="pillar-card__body">
+            Replacing probabilistic model wrappers with deterministic boundary proxies:
+            atomic RAG claim verification, tool-loop circuit breakers, reversible PII
+            vaults, and pin-preserving context compaction.
+          </p>
+          <div class="project-card__meta">
+            <div class="meta-item--full">
+              <span class="meta-item__label">Reference Systems</span>
+              <span class="meta-item__value">Stopcock &middot; Vouch &middot; Cloak &middot; Cinch &middot; Saffron</span>
+            </div>
+          </div>
+        </article>
 
-        <p>
-            my goal is to become a product-minded software engineer
-            who can connect user needs with strong engineering
-            fundamentals and turn ideas into dependable software.
-        </p>
+        <article class="project-card project-card--pink pillar-card">
+          <div class="project-card__top">
+            <span class="project-card__name">Distributed Control</span>
+            <span class="meta-item__label">02</span>
+          </div>
+          <p class="pillar-card__body">
+            Designing atomic state machines for concurrency and routing: session LSN
+            read-your-own-writes gates, fenced transactional outboxes, AIMD tier load
+            shedding, hedged requests, and bounded-load hashing.
+          </p>
+          <div class="project-card__meta">
+            <div class="meta-item--full">
+              <span class="meta-item__label">Reference Systems</span>
+              <span class="meta-item__value">Readloom &middot; Tally &middot; Spillway &middot; Overtake &middot; Meridian</span>
+            </div>
+          </div>
+        </article>
 
-        <p>
-            my <a href="projects.html">projects</a> are where i put
-            this approach into practice.
-        </p>
-    </main>
+        <article class="project-card project-card--sky pillar-card">
+          <div class="project-card__top">
+            <span class="project-card__name">Core Stack &amp; Proof</span>
+            <span class="meta-item__label">03</span>
+          </div>
+          <p class="pillar-card__body">
+            TypeScript, Node.js, Hono, Nest.js, Next.js, Python, Django, PostgreSQL,
+            OpenSearch, and Redis Lua—paired with node:test, pytest, Docker, and
+            live control-room telemetry decks.
+          </p>
+          <div class="project-card__meta">
+            <div class="meta-item--full">
+              <span class="meta-item__label">Verification Standard</span>
+              <span class="meta-item__value">p50 / p95 / p99 Tail Benchmarks &amp; Fault Suites</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="eng-cta-bar">
+        <p>Every principle above is implemented and benchmarked across my project archive.</p>
+        <a href="projects.html" class="cta-button">
+          <span>Explore all 15 projects</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8594;</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="engineer.html">Engineer</a>
+        <a href="projects.html">Projects</a>
+        <a href="connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
