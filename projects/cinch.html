@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cinch: a pin-preserving agent context compactor locking invariant identifiers while auditing context headroom via Redis Lua.">
+  <title>Cinch | Harishwaran Vijayakumar</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="../index.html">Harishwaran Vijayakumar</a>
+
+    <nav aria-label="Main navigation">
+      <a href="../engineer.html">Engineer</a>
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../connect.html">Connect</a>
+    </nav>
+  </header>
+
+  <main class="page-content project-detail">
+    <p><a href="../projects.html">projects</a></p>
+
+    <h1>cinch, a pin-preserving agent context compactor</h1>
+
+    <p class="project-subtitle">dec, 2026</p>
+
+    <p>
+      Long-running tool-calling agents accumulate verbose JSON payloads
+      and stack traces across turns, quickly inflating token costs or
+      overflowing context windows.
+    </p>
+
+    <p>
+      Naive sliding-window truncation keeps context within token limits
+      by dropping older turns, but it can discard critical identifiers,
+      file paths, numeric SLAs, or dollar caps needed later in a task.
+    </p>
+
+    <p>
+      Cinch is a context compactor built with TypeScript, Node.js,
+      Nest.js, Express.js, Upstash Redis, and a Next.js control deck. It
+      extracts invariant markers into a protected header, summarizes older
+      tool logs progressively while keeping recent turns intact, and audits
+      context headroom in a single Redis Lua round-trip.
+    </p>
+
+    <h2>invariant pinning and progressive compaction</h2>
+
+    <p>
+      Before pruning history, Cinch scans turns for entity IDs, repository
+      paths, SLA percentages, dollar caps, and caller-provided custom pins,
+      placing them in a pinned invariants header that survives trimming.
+    </p>
+
+    <p>
+      Verbose older tool outputs are compacted first while recent turns
+      retain higher detail, progressively trimming oldest summaries until
+      the output fits within the configured token ceiling.
+    </p>
+
+    <h2>atomic lua headroom and pin audit</h2>
+
+    <p>
+      A single Redis Lua script records pre- and post-compaction token
+      counts, verifies headroom against the window limit, and updates
+      cumulative token savings and pin-survival counters.
+    </p>
+
+    <p>
+      When Redis credentials are not configured, Cinch falls back to an
+      in-memory Lua-compatible store with the same headroom and audit
+      behavior.
+    </p>
+
+    <h2>compaction benchmark and control deck</h2>
+
+    <p>
+      A benchmark across 24 concurrent workers running 15 multi-turn
+      sessions each (360 compaction cycles over 12 to 16 turns under a
+      1,600-token window limit) compared uncompacted bypass and naive
+      truncation against Cinch. Across 1,579,542 raw input tokens, Cinch
+      reduced output to 190,380 tokens (87.95% saved, 266,526 more tokens
+      saved than naive truncation), kept window overflows at 0 of 360,
+      preserved 4,680 of 4,680 pinned invariants (100.00% vs. 81.54% for
+      naive truncation), and lowered p99 latency from 103.11 ms to
+      28.89 ms.
+    </p>
+
+    <p>
+      The project includes a Next.js static UI streamed over a 250 ms
+      server-sent events feed, offering a 14-turn compaction inspector
+      on the landing page and a live headroom and pin-integrity control
+      deck.
+    </p>
+
+    <h2>scope and operational notes</h2>
+
+    <p>
+      Cinch compiles into a single deployable Node.js service where the
+      Express wire plane handles compaction endpoints, SSE telemetry, and
+      the exported Next.js frontend.
+    </p>
+
+    <p>
+      Because pattern extraction relies on deterministic rules and
+      configured token budgets, strict token caps under heavy tool bloat
+      still require tuning retention windows and pin formats so key
+      context is not over-compressed.
+    </p>
+
+    <p>
+      <a href="https://github.com/harishwaranvijayakumar-code/cinch"
+         target="_blank"
+         rel="noopener noreferrer">
+        explore the code on github
+      </a>
+    </p>
+
+    <p><a href="../projects.html">← back to projects</a></p>
+  </main>
+</body>
+</html>
