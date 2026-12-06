@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects | Harishwaran Vijayakumar</title>
+  <meta name="description" content="All 15 distributed systems, consistency proxies, and deterministic AI guardrails built by Harishwaran Vijayakumar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .archive-hero { padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: end; }
+    .archive-hero__eyebrow { display: inline-block; margin-bottom: 1rem; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-secondary); }
+    .archive-hero__title { font-size: clamp(2.35rem, 5vw, 4rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; }
+    .archive-hero__side { display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; }
+    .archive-hero__desc { font-size: 1.02rem; line-height: 1.58; color: var(--ink-secondary); max-width: 46ch; }
+    .archive-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-subtle); }
+    .archive-toolbar .filter-bar { margin-bottom: 0; }
+    .archive-count { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; color: var(--ink-secondary); }
+    @media (max-width: 960px) { .archive-hero { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z" fill="currentColor" />
+      </svg>
+    </a>
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="index.html" class="nav-pill__link">Home</a>
+      <a href="engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container" style="padding-bottom: clamp(4rem, 7vw, 6rem);">
+    <section class="archive-hero" aria-labelledby="projects-heading">
+      <div>
+        <span class="archive-hero__eyebrow">System Archive &middot; 2026</span>
+        <h1 id="projects-heading" class="archive-hero__title">Fifteen builds.<br />Zero black boxes.</h1>
+      </div>
+      <div class="archive-hero__side">
+        <p class="archive-hero__desc">A complete index of deterministic AI runtime guards, Redis Lua consistency and routing proxies, streaming watermark engines, and fault-injection simulators.</p>
+        <div class="proof-pills" style="margin-top: 0;">
+          <span class="proof-pill proof-pill--lime">LIME: AI &amp; AGENT CONTROL &middot; PINK: DISTRIBUTED PROXIES &middot; SKY: STREAMING &amp; INFRA</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="archive-toolbar">
+      <div class="filter-bar" role="group" aria-label="Filter projects by domain">
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (15)</button>
+        <button type="button" class="filter-chip" data-filter="ai" aria-pressed="false">AI &amp; Agent Control (5)</button>
+        <button type="button" class="filter-chip" data-filter="distributed" aria-pressed="false">Distributed Proxies (5)</button>
+        <button type="button" class="filter-chip" data-filter="infra" aria-pressed="false">Streaming &amp; Infra (5)</button>
+      </div>
+      <span class="archive-count" id="archiveCount">SHOWING 15 OF 15 SYSTEMS</span>
+    </div>
+
+    <section class="projects-grid" id="projectsGrid" aria-label="All projects"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="engineer.html">Engineer</a>
+        <a href="projects.html">Projects</a>
+        <a href="connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const PROJECTS = [
+        ["stopcock", "Stopcock", "lime", "ai", "An agent loop circuit-breaker and budget enforcer at the tool boundary.", "Stack", "TypeScript · Nest.js · Redis", "Dec 2026", "AI & Agent Control"],
+        ["cloak", "Cloak", "lime", "ai", "A reversible PII and secret vault with an inline prompt-injection sanitizer.", "Stack", "TypeScript · Nest.js · Redis", "Dec 2026", "AI & Agent Control"],
+        ["cinch", "Cinch", "lime", "ai", "A pin-preserving agent context compactor that retains invariant IDs and SLAs.", "Stack", "TypeScript · Nest.js · Redis", "Dec 2026", "AI & Agent Control"],
+        ["vouch", "Vouch", "lime", "ai", "A deterministic RAG grounding and claim attribution proxy with 0% leak rate.", "Tail Latency", "45.41 ms p99 (-56%)", "Dec 2026", "AI & Agent Control"],
+        ["readloom", "Readloom", "pink", "distributed", "A read-your-own-writes consistency proxy backed by monotonic Redis Lua LSN gates.", "Stack", "TypeScript · Nest.js · Redis", "Dec 2026", "Distributed Proxies"],
+        ["tally", "Tally", "pink", "distributed", "A transactional outbox and fenced event relay eliminating dual-write ledger drift.", "Ledger Drift", "$0 vs -$250 baseline", "Dec 2026", "Distributed Proxies"],
+        ["meridian", "Meridian", "pink", "distributed", "A bounded-load consistent hashing router over a 32-bit MurmurHash3 ring.", "Hot-Key p99", "76 ms vs 504 ms (-85%)", "Dec 2026", "Distributed Proxies"],
+        ["sluice", "Sluice", "sky", "infra", "An event-time watermark and window retraction engine for out-of-order streams.", "Stack", "TypeScript · Hono · Redis", "Dec 2026", "Streaming & Infra"],
+        ["overtake", "Overtake", "pink", "distributed", "A speculative hedged request router with AbortController cancellation and token budgets.", "Tail Latency", "128 ms p99 (-72%)", "Dec 2026", "Distributed Proxies"],
+        ["spillway", "Spillway", "pink", "distributed", "An adaptive API traffic shield and load shedder over a 500 ms p95 AIMD loop.", "Critical p50", "56 ms vs 456 ms (-88%)", "Dec 2026", "Distributed Proxies"],
+        ["saffron", "Saffron", "lime", "ai", "A governed workflow execution platform separating AI plan generation from authority.", "Mechanism", "Approval-Gated Actions", "Oct 2026", "AI & Agent Control"],
+        ["causality", "Causality", "sky", "infra", "A distributed trace analysis tool isolating root-cause span latency regressions.", "Mechanism", "Span Tree Attribution", "Oct 2026", "Streaming & Infra"],
+        ["flowpilot", "FlowPilot", "sky", "infra", "A developer productivity platform unifying webhook ingestion and async CI analysis.", "Mechanism", "Async Job & Webhook Pipeline", "Oct 2026", "Streaming & Infra"],
+        ["indexforge", "IndexForge", "sky", "infra", "A search-index management service keeping PostgreSQL and search indices synchronized.", "Mechanism", "Zero-Downtime Reindex Sync", "Oct 2026", "Streaming & Infra"],
+        ["ledgerflow", "LedgerFlow", "sky", "infra", "A payment reliability simulator modeling ambiguous timeouts, retries, and worker crashes.", "Mechanism", "Idempotent Fault Injection", "Oct 2026", "Streaming & Infra"]
+      ];
+
+      const grid = document.getElementById("projectsGrid");
+      const countEl = document.getElementById("archiveCount");
+      const chips = document.querySelectorAll(".filter-chip");
+
+      const render = (filter = "all") => {
+        const list = filter === "all" ? PROJECTS : PROJECTS.filter((p) => p[3] === filter);
+        grid.innerHTML = list.map(([slug, name, tone, , summary, k1, v1, date, domain]) => `
+          <a href="projects/${slug}.html" class="project-card project-card--${tone}">
+            <div class="project-card__top">
+              <span class="project-card__name">${name}</span>
+              <span class="project-card__arrow" aria-hidden="true">&#8599;</span>
+            </div>
+            <p class="project-card__summary">${summary}</p>
+            <div class="project-card__meta">
+              <div><span class="meta-item__label">${k1}</span><span class="meta-item__value">${v1}</span></div>
+              <div><span class="meta-item__label">Released</span><span class="meta-item__value">${date}</span></div>
+              <div class="meta-item--full"><span class="meta-item__label">Domain</span><span class="meta-item__value">${domain}</span></div>
+            </div>
+          </a>`).join("");
+        countEl.textContent = `SHOWING ${list.length} OF ${PROJECTS.length} SYSTEMS`;
+      };
+
+      chips.forEach((chip) => chip.addEventListener("click", () => {
+        chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+        render(chip.dataset.filter);
+      }));
+
+      render();
+    })();
+  </script>
+</body>
+</html>
