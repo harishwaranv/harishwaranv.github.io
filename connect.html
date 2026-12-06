@@ -1,55 +1,429 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connect | Harishwaran Vijayakumar</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connect | Harishwaran Vijayakumar</title>
+  <meta
+    name="description"
+    content="Get in touch with Harishwaran Vijayakumar regarding distributed systems, AI infrastructure, internships, and engineering collaborations."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .connect-stage {
+      padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(4rem, 7vw, 6rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2.25rem, 5vw, 5rem);
+      align-items: start;
+    }
+
+    .connect-eyebrow {
+      display: inline-block;
+      margin-bottom: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .connect-title {
+      font-size: clamp(2.35rem, 4.8vw, 3.85rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      color: var(--ink-primary);
+    }
+
+    .connect-lead {
+      margin-top: 1.25rem;
+      max-width: 46ch;
+      font-size: 1.04rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .channel-list {
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 0.95rem;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease, padding-inline 0.2s ease;
+    }
+
+    .channel-row:hover {
+      background-color: var(--surface-subtle);
+      padding-inline: 0.65rem;
+    }
+
+    .channel-row__left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .channel-row__label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .channel-row__handle {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .channel-row__actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .copy-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-white);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .message-panel {
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .message-panel__header {
+      margin-bottom: 1.5rem;
+    }
+
+    .message-panel__title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .message-panel__sub {
+      margin-top: 0.35rem;
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      padding: 0.78rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-white);
+      color: var(--ink-primary);
+      font: inherit;
+      font-size: 0.96rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(22, 104, 227, 0.14);
+    }
+
+    .field-textarea {
+      min-height: 132px;
+      resize: vertical;
+    }
+
+    .form-footer {
+      margin-top: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .form-note {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-secondary);
+    }
+
+    @media (max-width: 960px) {
+      .connect-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
-    <header class="site-header">
-        <a class="site-name" href="index.html">Harishwaran Vijayakumar</a>
+  <header class="site-header site-header--light container">
+    <a href="index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
 
-        <nav class="site-nav">
-            <a href="engineer.html">Engineer</a>
-            <a href="projects.html">Projects</a>
-            <a href="connect.html" aria-current="page">Connect</a>
-        </nav>
-    </header>
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="index.html" class="nav-pill__link">Home</a>
+      <a href="engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="projects.html" class="nav-pill__link">Projects</a>
+      <a href="connect.html" class="nav-pill__link" aria-current="page">Connect</a>
+    </nav>
+  </header>
 
-    <main class="page-content">
-        <div class="connect-layout">
-            <section class="social-links">
-                <p>github: <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noopener noreferrer">@harishwaranvijayakumar-code</a></p>
+  <main class="container">
+    <section class="connect-stage" aria-labelledby="connect-heading">
+      <div>
+        <span class="connect-eyebrow">Direct Channels &middot; Chennai, India</span>
+        <h1 id="connect-heading" class="connect-title">
+          Let&rsquo;s talk systems &amp; builds.
+        </h1>
+        <p class="connect-lead">
+          Reach out for backend and distributed systems roles, AI infrastructure
+          internships, architecture discussions, or technical collaborations.
+        </p>
 
-                <p>linkedin: <a href="https://www.linkedin.com/in/harishwaran-vijayakumar" target="_blank" rel="noopener noreferrer">@harishwaran-vijayakumar</a></p>
-
-                <p>email: <a href="mailto:harishwaranvijayakumar33@gmail.com">harishwaranvijayakumar33@gmail.com</a></p>
-
-                <p>insta: <a href="https://www.instagram.com/harishwaranvijayakumar" target="_blank" rel="noopener noreferrer">@harishwaranvijayakumar</a></p>
-
-                <p>twitter: <a href="https://x.com/harishwaran_v" target="_blank" rel="noopener noreferrer">@harishwaran_v</a></p>
-            </section>
-
-            <section class="contact-form">
-                <p class="contact-heading">reach out:</p>
-
-                <form action="mailto:harishwaranvijayakumar33@gmail.com"
-                      method="post"
-                      enctype="text/plain">
-                    <label for="name">name:</label>
-                    <input type="text" id="name" name="name" required>
-
-                    <label for="email">email:</label>
-                    <input type="email" id="email" name="email" required>
-
-                    <label for="message">message:</label>
-                    <textarea id="message" name="message" rows="5" required></textarea>
-
-                    <button type="submit">Submit</button>
-                </form>
-            </section>
+        <div class="proof-pills" style="margin-top: 1.25rem;">
+          <span class="proof-pill proof-pill--lime">
+            DIRECT EMAIL &amp; SOCIAL PROFILES &middot; TYPICAL REPLY WITHIN 24H
+          </span>
         </div>
-    </main>
+
+        <div class="channel-list">
+          <div class="channel-row">
+            <a href="mailto:harishwaranvijayakumar33@gmail.com" class="channel-row__left">
+              <span class="channel-row__label">Email</span>
+              <span class="channel-row__handle">harishwaranvijayakumar33@gmail.com</span>
+            </a>
+            <div class="channel-row__actions">
+              <button
+                type="button"
+                class="copy-btn"
+                id="copyEmailBtn"
+                data-email="harishwaranvijayakumar33@gmail.com"
+              >
+                COPY
+              </button>
+              <a
+                href="mailto:harishwaranvijayakumar33@gmail.com"
+                class="project-card__arrow"
+                aria-label="Send email"
+              >
+                &#8599;
+              </a>
+            </div>
+          </div>
+
+          <a
+            href="https://github.com/harishwaranvijayakumar-code"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="channel-row"
+          >
+            <div class="channel-row__left">
+              <span class="channel-row__label">GitHub</span>
+              <span class="channel-row__handle">@harishwaranvijayakumar-code</span>
+            </div>
+            <span class="project-card__arrow" aria-hidden="true">&#8599;</span>
+          </a>
+
+          <a
+            href="https://www.linkedin.com/in/harishwaran-vijayakumar"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="channel-row"
+          >
+            <div class="channel-row__left">
+              <span class="channel-row__label">LinkedIn</span>
+              <span class="channel-row__handle">@harishwaran-vijayakumar</span>
+            </div>
+            <span class="project-card__arrow" aria-hidden="true">&#8599;</span>
+          </a>
+
+          <a
+            href="https://x.com/harishwaran_v"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="channel-row"
+          >
+            <div class="channel-row__left">
+              <span class="channel-row__label">X / Twitter</span>
+              <span class="channel-row__handle">@harishwaran_v</span>
+            </div>
+            <span class="project-card__arrow" aria-hidden="true">&#8599;</span>
+          </a>
+
+          <a
+            href="https://www.instagram.com/harishwaranvijayakumar"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="channel-row"
+          >
+            <div class="channel-row__left">
+              <span class="channel-row__label">Instagram</span>
+              <span class="channel-row__handle">@harishwaranvijayakumar</span>
+            </div>
+            <span class="project-card__arrow" aria-hidden="true">&#8599;</span>
+          </a>
+        </div>
+      </div>
+
+      <section class="message-panel" aria-labelledby="form-heading">
+        <div class="message-panel__header">
+          <h2 id="form-heading" class="message-panel__title">Send a direct note</h2>
+          <p class="message-panel__sub">
+            Composes a formatted email draft to harishwaranvijayakumar33@gmail.com.
+          </p>
+        </div>
+
+        <form
+          id="contactForm"
+          action="mailto:harishwaranvijayakumar33@gmail.com"
+          method="post"
+          enctype="text/plain"
+        >
+          <div class="field-group">
+            <label for="name" class="field-label">Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              class="field-input"
+              placeholder="Your name"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="email" class="field-label">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="field-input"
+              placeholder="you@domain.com"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="message" class="field-label">Message</label>
+            <textarea
+              id="message"
+              name="message"
+              class="field-textarea"
+              placeholder="What are you building or hiring for?"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-footer">
+            <span class="form-note">OPENS DEFAULT MAIL CLIENT</span>
+            <button type="submit" class="cta-button">
+              <span>Send message</span>
+              <span class="cta-button__icon" aria-hidden="true">&#8594;</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="engineer.html">Engineer</a>
+        <a href="projects.html">Projects</a>
+        <a href="connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const copyBtn = document.getElementById("copyEmailBtn");
+      if (copyBtn && navigator.clipboard) {
+        copyBtn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(copyBtn.dataset.email);
+          copyBtn.textContent = "COPIED";
+          setTimeout(() => {
+            copyBtn.textContent = "COPY";
+          }, 1800);
+        });
+      }
+
+      const form = document.getElementById("contactForm");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = form.name.value.trim();
+          const email = form.email.value.trim();
+          const message = form.message.value.trim();
+          const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+          const body = encodeURIComponent(
+            `Name: ${name}\nReply-To: ${email}\n\n${message}`
+          );
+          window.location.href = `mailto:harishwaranvijayakumar33@gmail.com?subject=${subject}&body=${body}`;
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
