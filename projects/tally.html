@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tally | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Tally: a transactional outbox and event relay combining atomic ACID outbox capture, Redis Lua fencing, and idempotency." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--pink" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Distributed Proxies</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Tally: Transactional Outbox &amp; Fenced Event Relay
+      </h1>
+
+      <p class="case-hero__lead">
+        An event relay pairing local transactional outbox capture with atomic Redis Lua idempotency, monotonic fencing tokens, decorrelated-jitter backoff, and dead-letter quarantine.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Net Ledger Drift</span>
+          <span class="meta-item__value">$0 vs -$250 baseline (100% parity)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Replays &amp; Zombies Blocked</span>
+          <span class="meta-item__value">105 duplicate/stale attempts</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Tail Latency (p99)</span>
+          <span class="meta-item__value">42 ms vs 73 ms</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/tally"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Writing to a primary database and publishing an event over a network
+      are two separate operations rather than a single atomic transaction.
+      When faults occur, unguarded dual-writes fail in both directions.</p>
+
+      <p>A crash or dropped connection right after a database commit can lose
+      the downstream event and cause negative ledger drift, while a timeout
+      followed by a blind retry can apply the same mutation twice and
+      double-charge an account.</p>
+
+      <p>Tally is an event relay built with TypeScript, Node.js, Hono,
+      Upstash Redis, and a Next.js control deck. It pairs local
+      transactional outbox capture with atomic Redis Lua idempotency and
+      monotonic fencing, decorrelated-jitter backoff, and dead-letter
+      quarantine.</p>
+
+      <h2>Why Dual-writes Drift Under Faults</h2>
+
+      <p>Even when individual storage calls succeed most of the time, network
+      drops, paused workers, and duplicate retries create accounting
+      discrepancies that are difficult to reconcile after the fact.</p>
+
+      <p>Tally binds each primary source debit and its pending outbox record
+      into a single logical transaction keyed by event ID, and exposes
+      diagnostic headers on responses such as X-Tally-Outcome,
+      X-Tally-Event-Id, X-Tally-Fencing-Token, and X-Tally-Parity-Drift.</p>
+
+      <h2>Atomic Lua Fencing and Idempotency Gate</h2>
+
+      <p>Duplicate replays and paused zombie workers waking up late can both
+      corrupt downstream ledgers if not checked atomically. Tally evaluates
+      fencing and idempotency together in a single Redis Lua script before
+      touching consumer state.</p>
+
+      <p>A monotonic per-account fencing token rejects stale workers whose
+      token is lower than the current fence, while a three-state lock
+      (IN_FLIGHT with a 10-second lease TTL, COMMITTED with a cached
+      receipt ID, or released on crash) blocks duplicate and concurrent
+      double-execution. When Redis credentials are omitted, it falls back
+      to an in-memory store with the same transitions.</p>
+
+      <h2>Jittered Retries and DLQ Quarantine</h2>
+
+      <p>Transient failures back off using decorrelated jitter bounded between
+      45 ms and 1,500 ms so retrying workers do not synchronize into a
+      thundering herd.</p>
+
+      <p>Events that exceed max retries move to a dead-letter queue siding so
+      poison payloads do not block healthy transfers, and can later be
+      requeued with fresh monotonic fencing tokens via the replay endpoint.</p>
+
+      <h2>Parity Benchmark and Clearinghouse Deck</h2>
+
+      <p>A benchmark harness runs 200 concurrent $50 transfers ($10,000 total
+      source debits) across 16 workers under consumer crashes, post-commit
+      network drops, duplicate replays, and stale zombie workers. Compared
+      with naive dual-writes ($9,750 credited, -$250 net drift, 97.5%
+      parity, and 73 ms p99 latency), Tally settled all $10,000 with $0
+      net drift (100.0% parity), deflected 105 replay and zombie attempts,
+      and lowered p99 latency to 42 ms.</p>
+
+      <p>The project includes a Next.js clearinghouse UI streamed over a
+      250 ms server-sent events connection, featuring a 12-transaction
+      parity duel, a live circuit schematic with fault toggles, DLQ
+      inspection and replay controls, and admin endpoints for chaos tuning
+      and traffic generation.</p>
+
+      <h2>Scope and Operational Notes</h2>
+
+      <p>Tally runs as a single deployable service where the Hono server
+      handles transfers, telemetry streaming, health and readiness
+      probes, and static hosting for the exported Next.js frontend.</p>
+
+      <p>Like any outbox relay, reliable end-to-end behavior depends on
+      configuring realistic retry limits, monitoring DLQ quarantine
+      depth, and ensuring downstream consumers process idempotent events
+      cleanly.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 15 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/tally"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

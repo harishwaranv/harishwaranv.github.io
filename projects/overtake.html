@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overtake | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Overtake: a speculative hedged request router for tail-latency mitigation with rolling percentiles, AbortController cancellation, and Redis Lua amplification caps." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--pink" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Distributed Proxies</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Overtake: Speculative Hedged Request Router
+      </h1>
+
+      <p class="case-hero__lead">
+        A hedged request router that triggers dynamic percentile-gated backup flights with AbortController cancellation and a Redis Lua token bucket to cap replica amplification.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Tail Latency (p99)</span>
+          <span class="meta-item__value">128 ms vs 457 ms (-72%)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">p95 Latency</span>
+          <span class="meta-item__value">66 ms vs 447 ms (-85%)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Amplification Overhead</span>
+          <span class="meta-item__value">5.3% extra replica load</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/overtake"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Average latency rarely tells the full story of a distributed system.
+      A small fraction of slow requests—caused by garbage-collection pauses,
+      noisy neighbors, or transient network stalls—can inflate p95 and p99
+      latency and ripple across dependent services.</p>
+
+      <p>Waiting passively for a stalled replica to recover turns an isolated
+      slowdown into a visible user-facing delay. At the same time, firing
+      backup requests without restraint can multiply load across replicas
+      during a brownout and make recovery harder.</p>
+
+      <p>Overtake is a request router built around speculative hedging and
+      bounded amplification. Inspired by Google's <em>The Tail at Scale</em>,
+      it tracks rolling response percentiles, dispatches a backup request to
+      a secondary replica when a primary flight crosses a dynamic threshold,
+      cancels the slower flight once a winner responds, and caps extra load
+      using a token bucket.</p>
+
+      <h2>Why Tail Latency Needs Bounded Hedging</h2>
+
+      <p>Hedging is straightforward in principle: if a primary request takes
+      too long, send a duplicate to another replica and take whichever
+      finishes first. In practice, the details determine whether hedging
+      helps or harms the system.</p>
+
+      <p>If the hedge delay is too aggressive, the router sends unnecessary
+      duplicate traffic on healthy requests. If the delay is too slow or
+      unbounded, hedged requests arrive after the stall has already cost
+      too much time, or they pile onto struggling replicas during a wider
+      slowdown.</p>
+
+      <p>Overtake treats hedging as a controlled trade-off between tail
+      latency and extra replica work. Every backup flight is gated by both
+      a dynamic latency threshold and an explicit budget cap.</p>
+
+      <h2>Rolling Percentiles and Dynamic Hedge Triggers</h2>
+
+      <p>Overtake's tracker maintains a bounded sliding window of recent
+      round-trip times to compute rolling p50, p95, and p99 figures.
+      Rather than relying on a static timeout that may not match current
+      traffic conditions, the router uses the rolling percentile as a
+      live signal of when a primary flight is lagging.</p>
+
+      <p>Because live latency distributions can shift—and outliers can skew
+      estimates—the computed hedge trigger is clamped within a bounded
+      range rather than allowed to drift without limits. This keeps the
+      trigger responsive while reducing the risk of extreme samples
+      distorting subsequent routing decisions.</p>
+
+      <h2>Racing Flights and Aborting Losers</h2>
+
+      <p>When a primary request stays in flight past the dynamic trigger and
+      budget allows, the hedger dispatches a speculative backup flight to
+      a secondary replica. Both legs race toward completion.</p>
+
+      <p>As soon as one replica resolves first, Overtake treats that response
+      as the winner and signals the losing flight's <code>AbortController</code>.
+      Aborting the slower request immediately helps release client/upstream
+      work earlier and avoids waiting on a response that is no longer needed.</p>
+
+      <p>A fast hedge does not mean every request is hedged. Most traffic
+      completes on the primary path, while speculative backup flights
+      target the tail where delays actually accumulate.</p>
+
+      <h2>Capping Amplification with a Redis Lua Token Bucket</h2>
+
+      <p>Unchecked retries or hedges can turn a localized stall into a
+      self-inflicted overload. If replicas are already degraded, extra
+      speculative traffic can add pressure right when capacity is tightest.</p>
+
+      <p>Overtake enforces an amplification cap using an atomic token-bucket
+      script executed via Redis <code>EVAL</code>. Representing credits in
+      integer millitokens allows fine-grained control over the permitted
+      share of hedged traffic—defaulting to a capped budget—without
+      relying on racy read-modify-write sequences across instances.</p>
+
+      <p>For local development without external credentials, the budget layer
+      also supports an in-memory fallback. That makes local testing and
+      experimentation frictionless while keeping the atomic Redis path
+      available for shared or hosted deployments.</p>
+
+      <h2>Benchmarking Tail Latency Against an Unhedged Baseline</h2>
+
+      <p>Architectural claims around tail latency are only as convincing as
+      the measurements behind them. Overtake includes a repeatable benchmark
+      harness that compares an unhedged baseline against hedged routing
+      under identical simulated replica stall conditions.</p>
+
+      <p>In a benchmark run across 24 concurrent workers over 5 seconds against
+      a 3-replica mesh with 5% random 420 ms replica stalls, hedged routing
+      reduced p95 latency from 447 ms to 66 ms and p99 latency from 457 ms
+      to 128 ms while keeping p50 at 33 ms. Across 3,124 requests, 166
+      hedged flights were sent—a 5.3% amplification overhead—with 159 of
+      those hedges overtaking the primary request.</p>
+
+      <p>Benchmark numbers reflect a specific workload, stall model, and
+      environment rather than a universal guarantee. Real traffic patterns,
+      network topologies, and downstream side effects can behave
+      differently, so measuring both latency improvements and extra load
+      remains essential.</p>
+
+      <h2>Control Room, Telemetry, and Chaos Controls</h2>
+
+      <p>Alongside the Hono edge router, Overtake includes a static Next.js
+      control room served from the same application and fed by Server-Sent
+      Events. It visualizes replica activity, request races, and live
+      percentiles as traffic flows through the system.</p>
+
+      <p>Administrative endpoints allow adjusting replica stall probability and
+      duration, changing the target hedge percentile, tuning the budget cap,
+      and driving synthetic load. Being able to inject faults and observe
+      the response in real time makes it easier to inspect how thresholds
+      and budget limits interact under stress.</p>
+
+      <h2>Verification, Deployment, and Scope</h2>
+
+      <p>Overtake separates the edge router and control room into a workspace
+      with TypeScript checks, unit and concurrency tests for the tracker,
+      hedger, and budget logic, a benchmark script, and a single-service
+      deployment configuration.</p>
+
+      <p>Like any speculative routing technique, hedging is not a free lunch.
+      It assumes requests are safe to race against replicas, that extra
+      work within the budget cap is acceptable, and that aborting a losing
+      request does not leave unwanted side effects behind.</p>
+
+      <h2>What I&#x27;m Optimizing for</h2>
+
+      <p>The goal is to make tail-latency mitigation predictable and
+      self-limiting rather than ad hoc. Speculative execution can cut
+      long-tail delays sharply when paired with live latency tracking,
+      explicit cancellation, and strict amplification limits.</p>
+
+      <p>Overtake explores that balance directly: giving slow requests a
+      faster path without letting backup traffic overwhelm the system it
+      is trying to protect.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 15 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/overtake"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

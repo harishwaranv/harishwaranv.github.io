@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloak | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Cloak: a reversible PII and secret vault with prompt-injection sanitization and Redis Lua session leak-breaking." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--lime" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">AI &amp; Agent Control</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Cloak: Reversible PII &amp; Secret Vault with Injection Sanitizer
+      </h1>
+
+      <p class="case-hero__lead">
+        A boundary proxy that tokenizes sensitive spans into TTL-scoped Redis Lua placeholders, strips prompt-injection directives, and re-hydrates original values on the response path.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Sensitive Spans Sealed</span>
+          <span class="meta-item__value">960 / 960 (0% upstream leaks)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Tail Latency (p99)</span>
+          <span class="meta-item__value">29.23 ms vs 69.18 ms</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Stack</span>
+          <span class="meta-item__value">TypeScript · Nest.js · Redis Lua</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/cloak"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Sending raw prompts containing API keys, card numbers, government
+      IDs, emails, or phone numbers to external models creates data-exposure
+      risks, while untrusted inputs can smuggle prompt-injection
+      overrides inline.</p>
+
+      <p>Permanent redaction hides sensitive data from the model, but
+      downstream workflows often need the original values restored on the
+      response path without exposing raw values during inference.</p>
+
+      <p>Cloak is a boundary proxy built with TypeScript, Node.js, Nest.js,
+      Express.js, Upstash Redis, and a Next.js control deck. It replaces
+      sensitive spans with TTL-scoped placeholders in a Redis Lua vault,
+      strips prompt-injection directives, and re-hydrates original values
+      on return.</p>
+
+      <h2>Tokenization, Injection Filter, and Re-hydration</h2>
+
+      <p>Cloak detects credentials, card numbers, identifiers, emails, and
+      phone numbers in outbound payloads and substitutes session-scoped
+      placeholders before model calls.</p>
+
+      <p>It also detects and strips prompt-injection override patterns under
+      strict mode, then restores matching placeholders back to original
+      values on the return wire via batch lookups scoped to the session.</p>
+
+      <h2>Atomic Lua Vault and Leak-breaker</h2>
+
+      <p>Placeholder mappings are stored with an expiration TTL in Redis Lua,
+      which also updates redaction and leak counters and trips a
+      per-session leak-breaker if thresholds are crossed.</p>
+
+      <p>When Redis credentials are omitted, Cloak falls back to an in-memory
+      Lua-compatible store preserving session isolation and TTL semantics.</p>
+
+      <h2>Adversarial Benchmark and Control Deck</h2>
+
+      <p>A benchmark across 24 concurrent workers running 20 turns each
+      (480 turns with 960 sensitive spans and 240 injection payloads
+      under a 300-second vault TTL) compared bypass, redact-only, and
+      strict cloak modes. Strict cloak sealed 960 of 960 sensitive spans
+      with 0% raw upstream leaks, stripped 240 of 240 prompt injections
+      with 0 smuggled turns, re-hydrated 480 turns, tripped 0 of 24
+      session leak-breakers, and lowered p99 latency from 69.18 ms to
+      29.23 ms.</p>
+
+      <p>The project includes a Next.js static UI streamed over a 250 ms
+      server-sent events feed, providing an interactive vault and
+      sanitizer workbench on the landing page and a live redaction
+      control deck.</p>
+
+      <h2>Scope and Operational Notes</h2>
+
+      <p>Cloak compiles into a single deployable Node.js service where the
+      Express wire plane serves redaction, re-hydration, shield-turn,
+      health, and SSE telemetry routes.</p>
+
+      <p>Pattern-based redaction and injection filtering cannot catch every
+      novel obfuscation or subtle attack on their own, so production
+      deployments should pair boundary sanitization with least-privilege
+      credentials and defense-in-depth controls.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 15 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/cloak"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

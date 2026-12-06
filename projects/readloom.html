@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Readloom | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Readloom: a read-your-own-writes consistency proxy tracking per-session LSN watermarks and enforcing an atomic Redis Lua LSN gate." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--pink" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Distributed Proxies</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Readloom: Read-Your-Own-Writes Consistency Proxy
+      </h1>
+
+      <p class="case-hero__lead">
+        A consistency proxy that tracks monotonic per-session log sequence numbers and evaluates an atomic Redis Lua LSN gate to route caught-up reads to replicas and promote lagging reads to primary.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Stale Reads</span>
+          <span class="meta-item__value">0 / 360 (0.00% vs 7.50%)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Replica Offload</span>
+          <span class="meta-item__value">91.67% served by replicas</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Tail Latency (p99)</span>
+          <span class="meta-item__value">33.61 ms vs 53.08 ms</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/readloom"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Asynchronously replicated databases scale read throughput by
+      offloading queries to read replicas, but replication lag means a
+      client can immediately read stale state after completing a write.</p>
+
+      <p>Forcing every read onto the primary node avoids stale reads at the
+      cost of replica scalability, while serving all reads from lagging
+      replicas violates read-your-own-writes expectations for active
+      writers.</p>
+
+      <p>Readloom is a consistency proxy built with TypeScript, Node.js,
+      Nest.js, Express.js, Upstash Redis, and a Next.js control deck. It
+      tracks monotonic per-session log sequence numbers and evaluates an
+      atomic Redis Lua LSN gate on every read to serve caught-up replicas
+      and promote lagging reads to the primary only when needed.</p>
+
+      <h2>Monotonic Session Watermarks and Control Plane</h2>
+
+      <p>Each write to the primary node commits the mutation and advances
+      both the primary LSN and the caller's session LSN watermark, while
+      replicas follow asynchronously over a WAL stream.</p>
+
+      <p>Readloom separates orchestration from wire routing across a Nest.js
+      control plane and an Express.js wire plane, exposing policy,
+      traffic, and reset controls alongside read, write, health, and
+      telemetry routes.</p>
+
+      <h2>Atomic Lua LSN Gate and Session Isolation</h2>
+
+      <p>Before sending a read to a read replica, a single Lua script
+      compares the session's required LSN against the replica's applied
+      LSN within the configured stale-gap allowance.</p>
+
+      <p>When a session's LSN exceeds the replica watermark plus the allowed
+      gap, the read is promoted to the primary; sessions without a newer
+      write watermark keep hitting replicas at full throughput. When Redis
+      credentials are omitted, it falls back to an in-memory engine with
+      the same gate behavior.</p>
+
+      <h2>Replica-lag Benchmark and Control Deck</h2>
+
+      <p>A benchmark across 24 concurrent session workers running 15
+      write-then-read cycles each (360 writes and 360 reads) under 350 ms
+      injected replica lag compared an eventual replica baseline against
+      strong read-your-own-writes mode. Eventual routing saw 27 of 360
+      stale reads (7.50%), while Readloom eliminated stale reads to 0 of
+      360 (0.00%), served 330 reads (91.67%) from replicas, promoted 30
+      reads (8.33%) to the primary, and reduced p99 latency from 53.08 ms
+      to 33.61 ms.</p>
+
+      <p>The project includes a Next.js static UI streamed over a 250 ms
+      server-sent events feed, providing a 16-operation lag duel on the
+      landing view and a live replica control deck for policy tuning,
+      lag profiles, and synthetic load.</p>
+
+      <h2>Scope and Operational Notes</h2>
+
+      <p>Readloom compiles into a single deployable Node.js service where the
+      Express wire plane serves read/write traffic, SSE telemetry, and
+      the exported Next.js frontend.</p>
+
+      <p>Because primary promotion trades replica offload for primary load
+      during severe replication lag, real deployments still require
+      tuning max stale gap allowances and monitoring replica lag under
+      sustained write bursts.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 15 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/readloom"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vouch | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Vouch: a deterministic RAG grounding and claim attribution proxy verifying atomic claims with Redis Lua circuit-breaking." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--lime" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">AI &amp; Agent Control</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Vouch: Deterministic RAG Grounding &amp; Claim Attribution Proxy
+      </h1>
+
+      <p class="case-hero__lead">
+        A grounding proxy that decomposes candidate answers into atomic claims, verifies numeric, identifier, and lexical overlap against retrieved chunks, and quarantines unverified assertions.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Unverified Claim Leak</span>
+          <span class="meta-item__value">0% vs 47.22% baseline</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Tail Latency (p99)</span>
+          <span class="meta-item__value">45.41 ms vs 102.93 ms</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Stack</span>
+          <span class="meta-item__value">TypeScript · Nest.js · Redis Lua</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/vouch"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Retrieval-augmented generation pipelines still surface fabricated
+      numbers, invented identifiers, and unsupported assertions when
+      model outputs drift away from retrieved context.</p>
+
+      <p>Invoking a second LLM judge on every response adds latency and
+      cost, while leaving unverified claims intact risks misleading
+      downstream users.</p>
+
+      <p>Vouch is a grounding proxy built with TypeScript, Node.js, Nest.js,
+      Express.js, Upstash Redis, and a Next.js control deck. It splits
+      candidate answers into atomic claims, checks numeric, identifier,
+      and lexical overlap against source chunks, quarantines unverified
+      statements, and tracks per-pipeline health via a Redis Lua
+      circuit-breaker.</p>
+
+      <h2>Claim Decomposition and Span Entailment</h2>
+
+      <p>Multi-sentence answers are broken into individual factual claims so
+      a single unsupported clause does not discard verified statements in
+      the same response.</p>
+
+      <p>Vouch extracts numbers, percentages, currencies, and identifiers
+      from each claim and requires matching spans in attributed source
+      chunks alongside lexical overlap above the configured threshold.</p>
+
+      <h2>Atomic Lua Audit and Circuit-breaker</h2>
+
+      <p>Grounding metrics and consecutive hallucinated turns are recorded
+      atomically in Redis Lua so per-pipeline circuit-breaker state stays
+      consistent under concurrent load.</p>
+
+      <p>When consecutive ungrounded turns cross the configured limit, the
+      breaker trips for that pipeline while preserving session isolation
+      and falling back to an in-memory store when Redis credentials are
+      not set.</p>
+
+      <h2>Hallucination Benchmark and Control Deck</h2>
+
+      <p>A benchmark across 24 concurrent workers running 15 turns each
+      (360 turns and 720 claims under a 40% hallucination injection rate)
+      compared an unguarded bypass baseline against strict quarantine
+      mode. The baseline leaked 340 of 720 unverified claims (47.22%)
+      with 102.93 ms p99 latency, while Vouch delivered all 380 grounded
+      claims, quarantined 340 of 340 unverified claims (100.00%, 0 leaked),
+      and reduced p99 latency to 45.41 ms.</p>
+
+      <p>The project includes a Next.js static UI streamed over a 250 ms
+      server-sent events feed, featuring a 12-turn grounding duel on the
+      landing view and a live claim attribution deck for policy tuning,
+      synthetic load, and resets.</p>
+
+      <h2>Scope and Operational Notes</h2>
+
+      <p>Vouch compiles into a single deployable Node.js service where the
+      Express wire plane serves verification endpoints, SSE telemetry, and
+      the exported Next.js frontend.</p>
+
+      <p>Because lexical and span matching relies on explicit surface overlap
+      and numeric/identifier checks, paraphrased claims with low overlap
+      or subtle semantic shifts still require careful threshold tuning and
+      complementary evaluation.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 15 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/vouch"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

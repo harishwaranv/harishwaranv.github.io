@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowPilot | Harishwaran Vijayakumar</title>
+  <meta name="description" content="FlowPilot: an exploration of GitHub integration, workflow analysis, asynchronous jobs, and practical backend engineering." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--sky" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Streaming &amp; Infra</span>
+        <span class="case-hero__tag">Oct 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        FlowPilot: Developer Productivity &amp; Workflow Platform
+      </h1>
+
+      <p class="case-hero__lead">
+        A developer productivity application uniting GitHub webhook ingestion, workflow parsing, asynchronous analysis jobs, and a unified inspection dashboard.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Architecture</span>
+          <span class="meta-item__value">Webhook Ingestion &amp; Async Job Pipeline</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Integration</span>
+          <span class="meta-item__value">GitHub Workflows &amp; Event Tracking</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Observability</span>
+          <span class="meta-item__value">Unified Run Status Dashboard</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/flowpilot"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Building developer tooling is not just about parsing a file or
+      connecting an API. It is about making several independent systems
+      work together reliably, from the moment an event occurs to the
+      moment a developer can understand its outcome.</p>
+
+      <p>FlowPilot is a developer-tooling project built around GitHub
+      integration, workflow parsing, asynchronous analysis jobs,
+      webhook handling, and a web-based dashboard.</p>
+
+      <p>The idea is to bring these responsibilities into one application
+      without turning them into one tightly coupled system.</p>
+
+      <h2>The Problem with Repository Automation</h2>
+
+      <p>A repository stores source code and automation definitions.
+      GitHub emits events as work happens. Webhooks deliver those
+      events to external applications. Workflow definitions need to
+      be interpreted, and analysis may take longer than a typical
+      HTTP request.</p>
+
+      <p>Meanwhile, developers need to understand what the application
+      is doing without depending entirely on logs or direct database
+      queries.</p>
+
+      <p>Each step has its own failure modes. Network requests fail,
+      events can be delivered repeatedly, requests can be invalid,
+      and background work can remain incomplete or fail altogether.
+      Treating the whole process as a single request makes these
+      concerns harder to manage.</p>
+
+      <h2>Separating the Responsibilities</h2>
+
+      <p>FlowPilot uses Django applications to separate major areas of
+      responsibility, including GitHub integration, workflow parsing,
+      job processing, webhook handling, and dashboard presentation.</p>
+
+      <p>This separation gives each component a clearer purpose. Workflow
+      interpretation can be maintained and tested independently from
+      the user interface. Integration logic does not need to live
+      alongside every dashboard view. Background analysis can have
+      an explicit lifecycle rather than being treated as an ordinary
+      page request.</p>
+
+      <h2>Making Asynchronous Work Visible</h2>
+
+      <p>Longer-running analysis should not unnecessarily keep an HTTP
+      request open. It needs a lifecycle that can be represented in
+      persistent application state, so its progress and outcome can
+      be inspected.</p>
+
+      <p>A dashboard provides a place to expose relevant repository,
+      integration, and job information. The goal is to make application
+      state easier to understand, rather than requiring developers
+      to reconstruct it from scattered logs.</p>
+
+      <h2>Designing for Maintainability</h2>
+
+      <p>FlowPilot emphasizes practical backend engineering: explicit
+      component boundaries, persistent state, external-system
+      integration, automated testing, and repeatable delivery.</p>
+
+      <p>Linting, tests, continuous integration, centralized configuration,
+      and keeping environment-specific secrets out of source code
+      all contribute to a codebase that is easier to change and verify.</p>
+
+      <h2>What I&#x27;m Optimizing for</h2>
+
+      <p>The goal is not to add complexity for its own sake. It is to
+      build a maintainable foundation for repository workflow analysis
+      where the major responsibilities remain understandable and
+      independently testable.</p>
+
+      <p>The implementation and its tests determine what the project
+      currently supports. The architecture and project goals provide
+      a direction, not a claim that every planned capability is
+      already complete.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 15 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/flowpilot"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

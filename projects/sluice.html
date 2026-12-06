@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sluice | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Sluice: an event-time watermark and window retraction engine combining multi-partition watermarks with atomic Redis Lua window updates." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--sky" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Streaming &amp; Infra</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Sluice: Event-Time Watermark &amp; Window Retraction Engine
+      </h1>
+
+      <p class="case-hero__lead">
+        A stream ingestion engine pairing a multi-partition event-time watermark tracker with an atomic Redis Lua tumbling-window accumulator supporting late-arrival retractions.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Window Completeness</span>
+          <span class="meta-item__value">100.0% vs 81.0% processing-time</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Straggler Completeness</span>
+          <span class="meta-item__value">97.5% at +6.5s skew</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Tail Latency (p99)</span>
+          <span class="meta-item__value">4.55 ms – 12.44 ms</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/sluice"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Streaming pipelines face a tension between completeness and latency
+      whenever mobile clients or edge partitions deliver events out of
+      order.</p>
+
+      <p>Bucketing events by server arrival time shifts delayed packets into
+      later windows and skews totals, while waiting indefinitely for late
+      arrivals stalls downstream updates and hard cutoffs silently drop
+      delayed events.</p>
+
+      <p>Sluice is a stream ingestion engine built with TypeScript, Node.js,
+      Hono, Upstash Redis, and a Next.js observatory UI. It pairs a
+      multi-partition event-time watermark tracker with an atomic Redis
+      Lua tumbling-window accumulator that supports retractions within an
+      allowed lateness band.</p>
+
+      <h2>Why Processing-time Windows and Rigid Cutoffs Fall Short</h2>
+
+      <p>When network jitter delays an event across a window boundary,
+      processing-time windows record it in the window of arrival rather
+      than the window when the event occurred.</p>
+
+      <p>On the other hand, closing windows without a grace horizon either
+      holds open state indefinitely or discards valid late arrivals that
+      arrive shortly after the watermark passes the window end.</p>
+
+      <h2>Multi-partition Event-time Watermarks</h2>
+
+      <p>Each regional partition tracks a watermark derived from its highest
+      observed event time minus max out-of-orderness, and the cluster
+      watermark advances monotonically using the minimum across active
+      partitions.</p>
+
+      <p>If a partition goes quiet beyond the idle timeout, it is marked idle
+      and excluded from the minimum calculation so quiet partitions do not
+      block window progress, and operators can also step the watermark
+      manually during idle periods.</p>
+
+      <h2>Atomic Lua Window Accumulation and Retractions</h2>
+
+      <p>Each incoming event is evaluated against its 5-second tumbling
+      event-time window inside a single atomic Redis Lua script that first
+      deduplicates retries by event ID and then classifies the event
+      against the cluster watermark.</p>
+
+      <p>Events arriving before the window ends update the window as on-time;
+      events within the allowed lateness grace band increment both the
+      window sum and a retraction sequence number to record a diff; and
+      events past allowed lateness go to a straggler side-output. An
+      in-memory fallback provides the same behavior without Redis.</p>
+
+      <h2>Completeness Benchmark and Stream Observatory</h2>
+
+      <p>A benchmark suite replays out-of-order multi-partition streams and
+      compares event-time window completeness against processing-time
+      windows. Across 200 events with 40% out-of-order jitter (+3.4s
+      skew), Sluice reached 100.0% completeness with 7 Lua retractions and
+      12.44 ms p99 latency versus 81.0% for processing-time; across 160
+      events with 20% stragglers (+6.5s skew), it reached 97.5%
+      completeness with 16 retractions and 4 side-routed stragglers at
+      4.55 ms p99 latency versus 78.8% for processing-time.</p>
+
+      <p>The project includes a Next.js observatory streamed over a 250 ms
+      server-sent events connection, with a 24-event jitter duel, a 2D
+      event-time versus arrival-time scatter plot, per-window comparison
+      cards, a retraction stream, and admin endpoints for tuning jitter
+      and grace parameters or generating traffic.</p>
+
+      <h2>Scope and Operational Notes</h2>
+
+      <p>Sluice runs as a single deployable service where the Hono server
+      handles event ingestion, telemetry streaming, health and readiness
+      probes, and static hosting for the exported Next.js frontend.</p>
+
+      <p>Downstream consumers reading window updates should handle retraction
+      revisions when events arrive inside the allowed lateness window, and
+      monitor side-output stragglers when event skew exceeds configured
+      bounds.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 15 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/sluice"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
