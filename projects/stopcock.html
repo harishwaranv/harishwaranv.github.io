@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Stopcock: an agent loop circuit-breaker, capability firewall, and session budget enforcer backed by Redis Lua.">
+  <title>Stopcock | Harishwaran Vijayakumar</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="../index.html">Harishwaran Vijayakumar</a>
+
+    <nav aria-label="Main navigation">
+      <a href="../engineer.html">Engineer</a>
+      <a href="../projects.html" aria-current="page">Projects</a>
+      <a href="../connect.html">Connect</a>
+    </nav>
+  </header>
+
+  <main class="page-content project-detail">
+    <p><a href="../projects.html">projects</a></p>
+
+    <h1>stopcock, an agent loop circuit-breaker and budget enforcer</h1>
+
+    <p class="project-subtitle">dec, 2026</p>
+
+    <p>
+      Autonomous tool-calling agents can get stuck repeating identical
+      tool invocations, burn through session token and spend budgets, or
+      attempt privileged mutations when steered by prompt injection.
+    </p>
+
+    <p>
+      Without hard enforcement at the tool boundary, runaway loops and
+      budget spikes waste compute and expose side-effecting actions before
+      an orchestrator intervenes.
+    </p>
+
+    <p>
+      Stopcock is a guardrail proxy built with TypeScript, Node.js,
+      Nest.js, Express.js, Upstash Redis, and a Next.js control deck. It
+      canonicalizes tool calls into deterministic hashes, checks read vs.
+      privileged tool policies and arguments, and enforces loop, token,
+      and micro-USD limits via an atomic Redis Lua shutoff valve.
+    </p>
+
+    <h2>canonical hashing and capability firewall</h2>
+
+    <p>
+      Stopcock recursively sorts JSON argument keys and hashes tool name
+      and arguments to detect consecutive repeat cycles while allowing
+      distinct calls to proceed.
+    </p>
+
+    <p>
+      A capability firewall separates read-safe calls from privileged
+      mutations and inspects arguments for prompt-injection directives
+      before budgeting or executing the tool.
+    </p>
+
+    <h2>atomic lua cycle and spend shutoff</h2>
+
+    <p>
+      A single Redis Lua script checks repeat-call counts and remaining
+      session token and micro-USD headroom atomically so concurrent
+      dispatches do not race past budget caps.
+    </p>
+
+    <p>
+      When Redis credentials are not set, Stopcock falls back to an
+      in-memory Lua-compatible store enforcing the same cycle and budget
+      checks.
+    </p>
+
+    <h2>runaway-agent benchmark and control deck</h2>
+
+    <p>
+      A benchmark across 24 concurrent workers running 15 tool steps each
+      (360 calls including 144 loop storms, privileged injections, and
+      budget spikes) compared unguarded execution against strict shutoff.
+      Stopcock approved all 216 healthy calls, blocked 144 of 144
+      hazardous calls (100.00%, 0 leaked), prevented 48 session budget
+      overruns (0 vs. 48), saved 972,960 tokens ($4.8648), and reduced
+      p99 latency from 119.26 ms to 30.85 ms.
+    </p>
+
+    <p>
+      The project includes a Next.js static UI streamed over a 250 ms
+      server-sent events feed, offering a 12-step loop-burn vs. shutoff
+      duel on the landing page and a live circuit-breaker and spend
+      control deck.
+    </p>
+
+    <h2>scope and operational notes</h2>
+
+    <p>
+      Stopcock compiles into a single deployable Node.js service where the
+      Express wire plane serves tool-call and agent-step endpoints, SSE
+      telemetry, and the exported Next.js frontend.
+    </p>
+
+    <p>
+      Because static argument checks and token estimates rely on policy
+      thresholds and supplied cost hints, real deployments still need
+      accurate per-tool cost models and least-privilege tool permissions.
+    </p>
+
+    <p>
+      <a href="https://github.com/harishwaranvijayakumar-code/stopcock"
+         target="_blank"
+         rel="noopener noreferrer">
+        explore the code on github
+      </a>
+    </p>
+
+    <p><a href="../projects.html">← back to projects</a></p>
+  </main>
+</body>
+</html>
