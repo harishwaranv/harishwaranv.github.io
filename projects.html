@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects | Harishwaran Vijayakumar</title>
-  <meta name="description" content="All 15 distributed systems, consistency proxies, and deterministic AI guardrails built by Harishwaran Vijayakumar." />
+  <meta name="description" content="All 16 distributed systems, consistency proxies, and deterministic AI guardrails built by Harishwaran Vijayakumar." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -32,6 +32,7 @@
       <a href="index.html" class="nav-pill__link">Home</a>
       <a href="engineer.html" class="nav-pill__link">Engineer</a>
       <a href="projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="blog.html" class="nav-pill__link">Blog</a>
       <a href="connect.html" class="nav-pill__link">Connect</a>
     </nav>
   </header>
@@ -40,7 +41,7 @@
     <section class="archive-hero" aria-labelledby="projects-heading">
       <div>
         <span class="archive-hero__eyebrow">System Archive &middot; 2026</span>
-        <h1 id="projects-heading" class="archive-hero__title">Fifteen builds.<br />Zero black boxes.</h1>
+        <h1 id="projects-heading" class="archive-hero__title">Sixteen builds.<br />Zero black boxes.</h1>
       </div>
       <div class="archive-hero__side">
         <p class="archive-hero__desc">A complete index of deterministic AI runtime guards, Redis Lua consistency and routing proxies, streaming watermark engines, and fault-injection simulators.</p>
@@ -52,12 +53,12 @@
 
     <div class="archive-toolbar">
       <div class="filter-bar" role="group" aria-label="Filter projects by domain">
-        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (15)</button>
-        <button type="button" class="filter-chip" data-filter="ai" aria-pressed="false">AI &amp; Agent Control (5)</button>
+        <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (16)</button>
+        <button type="button" class="filter-chip" data-filter="ai" aria-pressed="false">AI &amp; Agent Control (6)</button>
         <button type="button" class="filter-chip" data-filter="distributed" aria-pressed="false">Distributed Proxies (5)</button>
         <button type="button" class="filter-chip" data-filter="infra" aria-pressed="false">Streaming &amp; Infra (5)</button>
       </div>
-      <span class="archive-count" id="archiveCount">SHOWING 15 OF 15 SYSTEMS</span>
+      <span class="archive-count" id="archiveCount">SHOWING 16 OF 16 SYSTEMS</span>
     </div>
 
     <section class="projects-grid" id="projectsGrid" aria-label="All projects"></section>
@@ -69,6 +70,7 @@
       <div class="site-footer__links">
         <a href="engineer.html">Engineer</a>
         <a href="projects.html">Projects</a>
+        <a href="blog.html">Blog</a>
         <a href="connect.html">Connect</a>
         <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
         <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
@@ -79,6 +81,7 @@
   <script>
     (() => {
       const PROJECTS = [
+        ["splice", "Splice", "lime", "ai", "A deterministic agent debugging engine and copy-on-write Redis Lua lineage store.", "Prefix Saved", "48.3% tokens (-50% steps)", "Dec 2026", "AI & Agent Control"],
         ["stopcock", "Stopcock", "lime", "ai", "An agent loop circuit-breaker and budget enforcer at the tool boundary.", "Stack", "TypeScript · Nest.js · Redis", "Dec 2026", "AI & Agent Control"],
         ["cloak", "Cloak", "lime", "ai", "A reversible PII and secret vault with an inline prompt-injection sanitizer.", "Stack", "TypeScript · Nest.js · Redis", "Dec 2026", "AI & Agent Control"],
         ["cinch", "Cinch", "lime", "ai", "A pin-preserving agent context compactor that retains invariant IDs and SLAs.", "Stack", "TypeScript · Nest.js · Redis", "Dec 2026", "AI & Agent Control"],
