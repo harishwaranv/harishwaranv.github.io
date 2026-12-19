@@ -47,7 +47,7 @@
       </h1>
 
       <p class="case-hero__lead">
-        A zero-egress Atlassian Forge app binding Confluence specification terms to Jira departmental approvals via SHA-256 parity seals, Rovo agents, and MCP tools.
+        A native Forge (<code>nodejs24.x</code>) zero-egress app establishing a cryptographic handshake between Confluence specifications and Jira sign-offs via SHA-256 parity seals, Rovo agents, and MCP tools.
       </p>
 
       <div class="case-metrics">
@@ -56,7 +56,7 @@
           <span class="meta-item__value">Forge nodejs24.x</span>
         </div>
         <div>
-          <span class="meta-item__label">Network Egress</span>
+          <span class="meta-item__label">Egress Policy</span>
           <span class="meta-item__value">Zero (Runs on Atlassian)</span>
         </div>
         <div>
@@ -79,37 +79,60 @@
     </section>
 
     <article class="case-body">
-      <p>Enterprise approvals live in Jira while commercial terms live in
-      Confluence—so post-approval edits to deal amounts, scope, or
-      launch dates can silently invalidate sign-offs without blocking
-      releases.</p>
+      <p>Enterprise launches, vendor procurements, and compliance reviews
+      depend on a fragile cross-product boundary: commercial terms
+      (<strong>Deal Amount</strong>, <strong>Vendor Scope</strong>,
+      <strong>Launch Date</strong>) live in mutable Confluence pages, while
+      formal Legal, Finance, Security, and Engineering approvals live in
+      Jira. Post-approval edits can silently invalidate sign-offs, yet
+      naive watchers on every edit create severe alert fatigue.</p>
 
-      <p>Tether extracts and canonicalizes structured terms from
-      Confluence storage-format XHTML, seals them with a Node.js
-      <code>SHA-256</code> digest in <code>@forge/kvs</code>, and
-      monitors <code>avi:confluence:updated:page</code> events.</p>
+      <p>Tether extracts and normalizes structured specification tables
+      and key-value rows from Confluence Storage Format XHTML
+      (<code>/wiki/api/v2/pages/{id}?body-format=storage</code>), seals
+      them with Node.js <code>node:crypto</code> <code>SHA-256</code>
+      digests in <code>@forge/kvs</code>, and tracks updates via
+      <code>avi:confluence:updated:page</code>.</p>
 
-      <h2>Typo Immunity vs. Material Drift</h2>
+      <h2>Typo Immunity and Material Drift Detection</h2>
 
-      <p>Non-material prose edits and typo fixes produce an identical
-      canonical digest, keeping seals <code>VERIFIED</code> with zero
-      webhook alert fatigue.</p>
+      <p>Non-material prose edits, whitespace changes, and typo fixes
+      produce an identical canonical digest, keeping seals
+      <code>VERIFIED</code> with zero notification noise.</p>
 
-      <p>When material fields change, Tether flips the seal to
-      <code>DRIFTED</code>, computes before/after deltas, updates the
-      Confluence byline, blocks the Jira release gate, and posts an
-      audit comment.</p>
+      <p>When material terms change, the live digest diverges from the
+      sealed baseline—immediately flipping the seal to
+      <code>DRIFTED</code>, computing field-level before/after deltas,
+      updating the Confluence byline, blocking the Jira release gate,
+      and posting an automated <code>[Tether Sign-Off Alert]</code>
+      comment.</p>
 
-      <h2>Surfaces, Rovo Agent, and Zero-Egress Privacy</h2>
+      <h2>Cross-Product Surfaces, Rovo, and MCP</h2>
 
-      <p>A single React + Vite Custom UI bundle powers
-      <code>jira:issuePanel</code>, <code>jira:projectPage</code>, and
-      <code>confluence:contentBylineItem</code>.</p>
+      <p>A unified React + Vite Custom UI bundle (<code>main-ui</code>)
+      serves three Atlassian surfaces: <code>jira:issuePanel</code>
+      (<strong>Tether Sign-Off Seal</strong>),
+      <code>jira:projectPage</code> (<strong>Tether Readiness</strong> with
+      a one-click enterprise launch demo seeder), and
+      <code>confluence:contentBylineItem</code> (<strong>Tether Bound
+      Approvals</strong>).</p>
 
-      <p><code>Tether Auditor</code> (<code>rovo:agent</code>) and
-      <code>Tether Sign-Off MCP</code> (<code>rovo:mcp</code>) inspect
-      bindings and flag drifted tickets while omitting
-      <code>external.fetch</code> for site-isolated storage.</p>
+      <p>Backend entry points in <code>src/index.ts</code> route
+      <code>tether-resolver</code>, <code>tether-trigger-fn</code> (using
+      <code>page-index:&lt;pageId&gt;</code> reverse indexes), and
+      <code>tether-rovo-fn</code>, powering <code>Tether Auditor</code>
+      (<code>rovo:agent</code>) and <code>Tether Sign-Off MCP</code>
+      (<code>rovo:mcp</code>) with <code>check-signoff-binding</code>,
+      <code>list-drifted-gates</code>, and
+      <code>flag-drifted-issue</code>.</p>
+
+      <h2>Zero-Egress Security and Storage</h2>
+
+      <p><code>manifest.yml</code> omits <code>external.fetch</code> and
+      requests only least-privilege Jira and Confluence scopes alongside
+      <code>storage:app</code>. Keys (<code>seal:&lt;issueKey&gt;</code>
+      and <code>page-index:&lt;pageId&gt;</code>) remain site-isolated
+      inside Atlassian's Forge runtime boundary.</p>
 
       <div class="case-footer-nav">
         <a href="../blog.html" class="back-link" style="margin-bottom: 0;">
