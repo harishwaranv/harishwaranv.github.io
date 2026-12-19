@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tether | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Tether: cryptographic cross-product sign-off governance for Confluence, Jira, and Rovo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link">Projects</a>
+      <a href="../blog.html" class="nav-pill__link" aria-current="page">Blog</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../blog.html" class="back-link">&#8592; All Hackathon Blogs</a>
+
+    <section class="case-hero case-hero--pink" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Atlassian Codegeist 2026</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Tether: Cryptographic Sign-Off Governance
+      </h1>
+
+      <p class="case-hero__lead">
+        A zero-egress Atlassian Forge app binding Confluence specification terms to Jira departmental approvals via SHA-256 parity seals, Rovo agents, and MCP tools.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Runtime</span>
+          <span class="meta-item__value">Forge nodejs24.x</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Network Egress</span>
+          <span class="meta-item__value">Zero (Runs on Atlassian)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">AI &amp; MCP</span>
+          <span class="meta-item__value">Rovo Agent + MCP Server</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/tether"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Enterprise approvals live in Jira while commercial terms live in
+      Confluence—so post-approval edits to deal amounts, scope, or
+      launch dates can silently invalidate sign-offs without blocking
+      releases.</p>
+
+      <p>Tether extracts and canonicalizes structured terms from
+      Confluence storage-format XHTML, seals them with a Node.js
+      <code>SHA-256</code> digest in <code>@forge/kvs</code>, and
+      monitors <code>avi:confluence:updated:page</code> events.</p>
+
+      <h2>Typo Immunity vs. Material Drift</h2>
+
+      <p>Non-material prose edits and typo fixes produce an identical
+      canonical digest, keeping seals <code>VERIFIED</code> with zero
+      webhook alert fatigue.</p>
+
+      <p>When material fields change, Tether flips the seal to
+      <code>DRIFTED</code>, computes before/after deltas, updates the
+      Confluence byline, blocks the Jira release gate, and posts an
+      audit comment.</p>
+
+      <h2>Surfaces, Rovo Agent, and Zero-Egress Privacy</h2>
+
+      <p>A single React + Vite Custom UI bundle powers
+      <code>jira:issuePanel</code>, <code>jira:projectPage</code>, and
+      <code>confluence:contentBylineItem</code>.</p>
+
+      <p><code>Tether Auditor</code> (<code>rovo:agent</code>) and
+      <code>Tether Sign-Off MCP</code> (<code>rovo:mcp</code>) inspect
+      bindings and flag drifted tickets while omitting
+      <code>external.fetch</code> for site-isolated storage.</p>
+
+      <div class="case-footer-nav">
+        <a href="../blog.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all hackathon blogs
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/tether"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../blog.html">Blog</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
