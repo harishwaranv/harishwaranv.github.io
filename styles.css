@@ -68,7 +68,7 @@ html {
 
 body {
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.5;
 }
 
@@ -92,6 +92,7 @@ button {
 .cosmic-stage {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
   background: linear-gradient(
     180deg,
     var(--sky-abyss) 0%,
@@ -129,6 +130,7 @@ button {
   max-width: var(--container-max);
   margin-inline: auto;
   padding-inline: var(--gutter);
+  min-width: 0;
 }
 
 /* ==========================================================================
@@ -141,6 +143,7 @@ button {
   justify-content: space-between;
   padding-block: 1.5rem;
   gap: 1rem;
+  min-width: 0;
 }
 
 .brand-mark {
@@ -169,6 +172,8 @@ button {
   align-items: center;
   gap: 0.25rem;
   padding: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
   border-radius: var(--radius-pill);
   background: var(--glass-dark);
   border: 1px solid var(--glass-border);
@@ -181,6 +186,8 @@ button {
   border-radius: var(--radius-pill);
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: rgba(255, 255, 255, 0.82);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -622,7 +629,7 @@ button {
 }
 
 /* ==========================================================================
-   Case Study Pages (projects/*.html)
+   Case Study Pages (projects/*.html & blogs/*.html)
    ========================================================================== */
 
 .case-wrap {
@@ -838,17 +845,28 @@ button {
 @media (max-width: 680px) {
   .site-header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
   }
 
   .nav-pill {
+    display: flex;
     width: 100%;
+    max-width: 100%;
     justify-content: space-between;
+    gap: 0.1rem;
+    padding: 0.28rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-pill::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-pill__link {
-    padding: 0.45rem 0.7rem;
-    font-size: 0.8125rem;
+    padding: 0.42rem 0.46rem;
+    font-size: 0.72rem;
+    letter-spacing: -0.01em;
   }
 
   .hero-spotlight {
