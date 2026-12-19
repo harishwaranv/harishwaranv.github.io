@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tell | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Tell: deterministic opening-round utility timing scrubber and 3-line pre-round counter-call cue card." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link">Projects</a>
+      <a href="../blog.html" class="nav-pill__link" aria-current="page">Blog</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../blog.html" class="back-link">&#8592; All Hackathon Blogs</a>
+
+    <section class="case-hero case-hero--sky" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Cloud9 x JetBrains Hackathon</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Tell: Read the Utility, Call the Round
+      </h1>
+
+      <p class="case-hero__lead">
+        A deterministic opening-round (0:00–0:25) utility timing scrubber and 3-line pre-round counter-call cue card built for Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 (VALORANT &amp; Game Changers Tactical Scouting).
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Unit Suite</span>
+          <span class="meta-item__value">12 / 12 tests passing</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Scouting Library</span>
+          <span class="meta-item__value">6 maps · 18 events · 81 rounds</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Stack</span>
+          <span class="meta-item__value">ES Modules · SVG CAD · Node</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://harishwaranvijayakumar-code.github.io/tell/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>Try Tell</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/tell"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Pistol, anti-eco, and opening gun-round habits decide halves
+      before mid-round calling begins. Coaches and in-game leaders
+      typically face two extremes during freeze time: 50-slide scouting
+      decks and VOD clips that take too long to scan, or generic LLM
+      chat wrappers that produce inconsistent, unverifiable callouts.</p>
+
+      <p>Tell keeps every core calculation deterministic—pure JavaScript
+      interval merging, active-event resolution, signed comparison
+      deltas, and strict JSON validation—so every cue maps back to an
+      exact timestamp on the blueprint and orbital dial.</p>
+
+      <h2>Workbench, Blueprint, and Orbital Dial</h2>
+
+      <p>The browser workbench (<code>src/ui/index.html</code>,
+      <code>styles.css</code>, <code>app.js</code>) renders original
+      SVG floorplans with toggleable Vectors and Grid overlays, synced
+      utility blooms, clickable map pins, Focus Mode, and a 2&times;2
+      diagnostics bento covering coverage, economy timing, event
+      sequences, and IGL freeze-time previews.</p>
+
+      <p>A 25-second orbital timing dial displays committed utility arcs
+      and open exploit tracks alongside keyboard controls:
+      <code>Space</code> to play/pause, <code>&larr;</code> /
+      <code>&rarr;</code> to step &plusmn;0.5s, <code>1.0&times;</code>
+      / <code>0.5&times;</code> speed toggles, and <code>C</code> to copy
+      the formatted 3-line call (<code>TELL:</code>,
+      <code>WINDOW:</code>, <code>CALL:</code>).</p>
+
+      <h2>Timing Engine and GRID-Compatible Validation</h2>
+
+      <p><code>src/engine/analyzer.js</code> computes gap windows with
+      <code>computeGapWindows()</code>—for example, on Ascent Attack
+      Anti-Eco, mapping pre-utility gaps, initiator recon/flash
+      (<code>0:04–0:07</code>), controller smoke screen
+      (<code>0:08–0:20</code>), overlapping sentinel lurk
+      (<code>0:15–0:21</code>), and post-utility windows.</p>
+
+      <p><code>compareProfiles()</code> produces signed B-minus-A deltas
+      for first tell, active coverage, and largest gap, while
+      <code>validateCustomProfile()</code> validates pasted or inline
+      Icebox JSON (including out-of-range event seconds) before mounting
+      and refreshing comparisons.</p>
+
+      <h2>Dataset, Workflow, and Verification</h2>
+
+      <p>The built-in library ships 6 scouting profiles across Ascent,
+      Haven, Lotus, Split, Bind, and Sunset (illustrative fixtures
+      designed for GRID-compatible swaps), served locally via
+      <code>server.js</code> on <code>127.0.0.1:8080</code> or hosted on
+      GitHub Pages.</p>
+
+      <p>Developed in JetBrains WebStorm with JetBrains Air
+      (<code>.junie/guidelines.md</code>) and verified with Chrome
+      DevTools Connect (catching a missing favicon error), the suite
+      passes 12/12 native <code>node --test</code> checks with zero
+      <code>npm install</code> dependencies.</p>
+
+      <div class="case-footer-nav">
+        <a href="../blog.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all hackathon blogs
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/tell"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../blog.html">Blog</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
