@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardline | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Hardline: seller-side deterministic pricing firewall, KYA policy gate, and multi-agent quote-defense control plane." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link">Projects</a>
+      <a href="../blog.html" class="nav-pill__link" aria-current="page">Blog</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../blog.html" class="back-link">&#8592; All Hackathon Blogs</a>
+
+    <section class="case-hero case-hero--lime" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">Zyrelyx Global AI Hackathon</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Hardline: Hold the Margin Floor, Counter the Agent
+      </h1>
+
+      <p class="case-hero__lead">
+        A seller-side deterministic pricing firewall, Know-Your-Agent (KYA) policy gate, and multi-agent quote-defense control plane that stops buyer bots from stacking promos, waiving freight, stretching Net-90 terms, or slipping prompt injections past the deal desk.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Floor Violations</span>
+          <span class="meta-item__value">0 / 1,000 runs</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Solver Throughput</span>
+          <span class="meta-item__value">7,688 solves / sec</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Margin Protected</span>
+          <span class="meta-item__value">$9,253,337.53 (bench)</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://hardline-web.onrender.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>Try Hardline</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+        <a
+          href="https://hardline-web.onrender.com/control-room"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>Open Control Room</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/hardline"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Human buyers negotiate a handful of deals at a time, whereas
+      automated buyer AI agents probe every edge case simultaneously. In
+      procurement workflows, they stack overlapping promotional codes
+      (<code>Q4FLASH</code>, <code>MIGRATE10</code>, <code>PARTNER5</code>),
+      demand waived expedited air freight alongside <code>Net-90</code>
+      terms, embed spoofed CFO overrides in RFQ notes, and expose systems
+      to upstream HTTP <code>429</code> or timeout storms.</p>
+
+      <p>Hardline's core invariant is simple: LLMs parse messy language and
+      draft polite replies, while never owning pricing math, eligibility
+      checks, or internal COGS. Every dollar clears a deterministic
+      <code>BigInt</code> waterfall before any buyer-safe text leaves the
+      server.</p>
+
+      <h2>Threat-to-Defense Architecture</h2>
+
+      <p>Hardline splits request defense across a zero-dependency Node.js
+      proxy (<code>apps/proxy</code>) and a Next.js 16.5.3 Control Room
+      (<code>apps/web</code>). Incoming RFQs pass through CORS, rate
+      limits, and typed validation before hitting an NFKC-stripping
+      prompt-injection firewall and an HMAC-signed KYA policy gate.</p>
+
+      <p>The KYA layer scopes buyer agents by trust tier
+      (<code>verified</code>, <code>restricted</code>,
+      <code>untrusted</code>) and SKU allowlists, with instant runtime
+      revocation via <code>POST /api/kya/revoke</code>. Multi-agent
+      orchestration separates <code>intake_parser</code>,
+      <code>seller_strategist</code> (<code>gemini-3.5-flash-lite</code>
+      with deterministic fallback), and <code>risk_verifier</code>, which
+      redacts COGS and hard-floor percentages before appending a
+      SHA-256 hash-chained audit entry.</p>
+
+      <h2>Exact BigInt Waterfall and Binary-Search Solver</h2>
+
+      <p><code>waterfall-engine.ts</code> evaluates volume tiers, promo
+      exclusions, custom SLA cuts, partner MDF, rebates, expedited
+      freight, and <code>Net-90</code> financing drag in integer
+      basis points and cents. When a quote falls under the floor, it
+      strips waivers, resets terms, and binary-searches continuous
+      concessions until margin locks onto the floor.</p>
+
+      <p>In the Control Room's flagship attack scenario
+      (<code>NorthStar Procurement AI</code>, 50 &times; Apex Edge
+      Gateway Appliance at <code>$2,000.00</code> list), Hardline
+      returns <code>BLOCK_AND_COUNTER</code> under Policy v1
+      (<code>18.00%</code> hard floor / <code>22.00%</code> auto-approve),
+      rejects <code>MIGRATE10</code> and <code>PARTNER5</code>
+      (<code>max_stack_limit_exceeded</code>), shifts
+      <code>Net-90</code> to <code>Net-30</code>, removes the freight
+      waiver, and preserves an <code>$83,000.00</code> invoice total.</p>
+
+      <h2>Verified Benchmarks and Fault Recovery</h2>
+
+      <p>Direct verification from <code>npm test</code>,
+      <code>npm run bench</code>, <code>npm audit</code>, and live
+      <code>GET /health</code> confirmed 9/9 unit and integration tests
+      passing, 1,000 randomized solver iterations in 130.08 ms (p50
+      0.072 ms, p95 0.330 ms, p99 0.572 ms, max 3.871 ms), 0 floor
+      violations, $9,253,337.53 in cumulative margin protected, 250
+      verified audit entries, and 0 npm audit vulnerabilities.</p>
+
+      <p>An upstream circuit breaker opens after 3 consecutive failures
+      with a 20s cooldown, keeping 3-round AI duels alive under
+      <code>llm_429</code> fault injection. Sessions also support
+      turn-<code>N</code> Time-Travel Policy Fork &amp; Replay to measure
+      exact dollar deltas against historical approvals.</p>
+
+      <h2>Deployment and Operational Caveats</h2>
+
+      <p>Both Render Free-tier services (<code>hardline-proxy</code> and
+      <code>hardline-web</code>) can spin down after 15 minutes of
+      inactivity, so opening <code>/health</code> first can warm cold
+      starts. Sessions, revocations, and the audit chain live in memory
+      and reset on restart, using strictly synthetic catalog data.</p>
+
+      <div class="case-footer-nav">
+        <a href="../blog.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all hackathon blogs
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/hardline"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../blog.html">Blog</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
