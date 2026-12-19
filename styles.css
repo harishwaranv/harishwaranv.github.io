@@ -922,3 +922,37 @@ body {
     font-size: 0.78rem;
   }
 }
+
+@media (max-width: 680px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .cosmic-stage {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .nav-pill {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    gap: 0.15rem;
+    padding: 0.25rem;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .nav-pill__link {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.42rem 0.25rem;
+    font-size: 0.7rem;
+    text-align: center;
+    letter-spacing: -0.02em;
+  }
+}
