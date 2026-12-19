@@ -47,7 +47,7 @@
       </h1>
 
       <p class="case-hero__lead">
-        A one-tap disruption coordinator linking five Open Agentic Websites in the browser via postMessage action bridges, automatic hotel cutoff rescue, and an explicit approval gate.
+        A one-tap travel and schedule disruption coordinator built for Cognizant's Open Agentic Web Challenge, linking five independent Open Agentic Websites via postMessage action bridges and an explicit approval gate.
       </p>
 
       <div class="case-metrics">
@@ -56,11 +56,11 @@
           <span class="meta-item__value">MVP Profile 0.3</span>
         </div>
         <div>
-          <span class="meta-item__label">Connected Peers</span>
-          <span class="meta-item__value">5 agentic sites</span>
+          <span class="meta-item__label">Peer Sites</span>
+          <span class="meta-item__value">5 agentic websites</span>
         </div>
         <div>
-          <span class="meta-item__label">Inference</span>
+          <span class="meta-item__label">Inference Router</span>
           <span class="meta-item__value">Mozilla Otari BYOK</span>
         </div>
       </div>
@@ -79,34 +79,44 @@
     </section>
 
     <article class="case-body">
-      <p>A delayed flight or train compresses transfer slack, risks
-      forfeited late hotel check-ins after desk cutoffs, and collides
-      with next-morning appointments across independent providers.</p>
+      <p>Multi-leg itineraries tie time-sensitive reservations across
+      independent providers with no shared state store. When a flight,
+      train, or highway trip is delayed, downstream buffers shrink—an
+      airport pickup misses arrival, a hotel drops late check-in past
+      desk cutoff, and a next-morning appointment collides with rest.</p>
 
-      <p>Handoff coordinates five Open Agentic Websites from the browser
-      using <code>handoff_concierge</code>
-      (<code>agent-manifest.json</code>), Mozilla Otari BYOK routing, and
-      <code>@open-agentic/handoff</code> (<code>propagateCascade()</code>
-      plus bridge RPC).</p>
+      <p>Handoff conforms to the Open Agentic Web MVP specification with
+      browser-native <code>postMessage</code> action bridging,
+      declarative Neuro SAN agent orchestration, and Mozilla Otari BYOK
+      routing.</p>
 
-      <h2>Peer Sites and Automatic Cutoff Rescue</h2>
+      <h2>SDK, Manifest, and Connected Peers</h2>
 
-      <p>Cascade checks propagate across SkyLine Domestic Air, MetroLink
-      Airport Cabs, The Courtyard Residency, and Dr. Rao's Health &amp;
-      Dental Clinic.</p>
+      <p><code>handoff_concierge</code> (<code>agent-manifest.json</code>)
+      coordinates browser-side tool calling while
+      <code>@open-agentic/handoff</code> (<code>packages/handoff</code>)
+      computes schedule cascades via <code>propagateCascade()</code> and
+      mediates bridge RPC calls.</p>
 
-      <p>When a lodging check-in breaches front-desk cutoff, Handoff
-      automatically swaps to Harborfront 24/7 Suites and surfaces the
-      computed schedule diff and fee savings.</p>
+      <p>The connected peer websites cover <strong>SkyLine Domestic
+      Air</strong> (flight delays), <strong>MetroLink Airport
+      Cabs</strong> (ground transfers), <strong>The Courtyard
+      Residency</strong> (check-in and cutoff checks), <strong>Dr. Rao's
+      Health &amp; Dental Clinic</strong> (appointment buffers), and
+      <strong>Harborfront 24/7 Suites</strong> (automatic 24/7 partner
+      swap when a desk cutoff is breached).</p>
 
-      <h2>Approval Gate and Rebooking Pass</h2>
+      <h2>Diffs, Approval Gate, and Walkthrough</h2>
 
-      <p>Because modifying flights, cabs, lodging, and clinic slots
-      carries financial and schedule commitments, Handoff holds final
-      commit behind an explicit user-approval gate.</p>
+      <p>Before mutating bookings, Handoff renders before/after schedule
+      diffs and fee savings, holding final persistence at an explicit
+      user-approval gate so rebooking flights, cabs, lodging, and clinic
+      slots never happens silently.</p>
 
-      <p>Once confirmed, it persists a Unified Rebooking Pass while
-      keeping every peer transition inspectable.</p>
+      <p>Once confirmed, the app persists a <strong>Unified Rebooking
+      Pass</strong>. To evaluate it in the browser, open the live demo,
+      trigger a delay scenario, inspect the automatic Harborfront
+      cutoff rescue, and approve the pass.</p>
 
       <div class="case-footer-nav">
         <a href="../blog.html" class="back-link" style="margin-bottom: 0;">
