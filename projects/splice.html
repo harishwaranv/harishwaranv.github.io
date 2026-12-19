@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Splice | Harishwaran Vijayakumar</title>
+  <meta name="description" content="Splice: a deterministic agent debugging engine and copy-on-write lineage store backed by Redis Lua." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header site-header--light container">
+    <a href="../index.html" class="brand-mark" aria-label="Harishwaran Vijayakumar Home">
+      <svg class="brand-mark__icon" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+        <path
+          d="M2 22V2H6.5V9.8H14.5V2H19V22H14.5V13.8H6.5V22H2ZM25.2 22L20.5 2H25.3L28.1 15.2L31.2 2H35.8L30.8 22H25.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    </a>
+
+    <nav class="nav-pill nav-pill--light" aria-label="Primary Navigation">
+      <a href="../index.html" class="nav-pill__link">Home</a>
+      <a href="../engineer.html" class="nav-pill__link">Engineer</a>
+      <a href="../projects.html" class="nav-pill__link" aria-current="page">Projects</a>
+      <a href="../connect.html" class="nav-pill__link">Connect</a>
+    </nav>
+  </header>
+
+  <main class="container case-wrap">
+    <a href="../projects.html" class="back-link">&#8592; All Projects</a>
+
+    <section class="case-hero case-hero--lime" aria-labelledby="case-title">
+      <div class="case-hero__top">
+        <span class="case-hero__tag">AI &amp; Agent Control</span>
+        <span class="case-hero__tag">Dec 2026</span>
+      </div>
+
+      <h1 id="case-title" class="case-hero__title">
+        Splice: Copy-on-Write Agent Debugging Engine
+      </h1>
+
+      <p class="case-hero__lead">
+        A deterministic agent debugging engine and copy-on-write lineage store that eliminates full-trajectory re-runs by rewinding to any step k, patching state inline, and replaying only the downstream suffix via an atomic Redis Lua journal.
+      </p>
+
+      <div class="case-metrics">
+        <div>
+          <span class="meta-item__label">Ancestor Steps Reused</span>
+          <span class="meta-item__value">1,920 / 3,840 (50.0%)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Prefix Tokens Saved</span>
+          <span class="meta-item__value">686,400 (48.3%)</span>
+        </div>
+        <div>
+          <span class="meta-item__label">Stack</span>
+          <span class="meta-item__value">TypeScript · Nest.js · Redis Lua</span>
+        </div>
+      </div>
+
+      <div class="case-hero__actions">
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/splice"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="case-github-btn"
+        >
+          <span>View source on GitHub</span>
+          <span aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </section>
+
+    <article class="case-body">
+      <p>Debugging multi-step tool-calling agents typically requires
+      re-executing an entire trajectory from step 0 after adjusting a tool
+      response or prompt constraint. In production workflows, full
+      re-execution burns redundant prefix tokens, adds latency before
+      execution reaches the divergent step k, and introduces
+      non-deterministic prefix drift.</p>
+
+      <p>Splice resolves both issues by linking every execution step in a
+      cryptographic SHA-256 hash chain (parentHash to stepHash) inside a
+      run-scoped Redis Lua journal. When rewinding to step k, Splice
+      mounts the immutable ancestor prefix (0 to k-1), patches tool
+      outputs or prompt state at the fork frontier, and executes only the
+      downstream suffix (k to N-1).</p>
+
+      <h2>Cryptographic Step-Chain Lineage</h2>
+
+      <p>Each step is content-addressed as SHA-256(parentHash | stepIndex
+      | stepName | input | output). In COW_BRANCH_REUSE mode, branched
+      trajectories preserve exact ancestor step hashes across
+      counterfactual runs, contrasting directly against FULL_RERUN and
+      NO_CHECKPOINT modes where re-executing from step 0 causes prefix
+      drift and re-bills the full context.</p>
+
+      <p>A single atomic Redis Lua EVAL round-trip commits immutable branch
+      snapshots to splice:run:&lt;runId&gt;, enforces TTL expiration, and
+      increments global ancestor-step reuse and prefix token-savings
+      counters.</p>
+
+      <h2>Dual-Mode Storage and Control Plane</h2>
+
+      <p>Splice separates a Nest.js control plane (managing replay
+      strategy, default rewind step k, journal snapshot TTL, and fault
+      injection) from an Express.js wire plane serving execution,
+      branching, lineage inspection, and 250 ms Server-Sent Events
+      telemetry.</p>
+
+      <p>In production, it connects to Upstash Redis via REST credentials.
+      When Redis credentials are not configured, it falls back seamlessly
+      to an in-memory Lua-compatible store for zero-config local
+      execution and CI.</p>
+
+      <h2>24-Worker Replay Benchmark and Control Deck</h2>
+
+      <p>A benchmark across 24 concurrent workers executing 20 debug
+      cycles per worker (480 branched trajectories across 8-step workflows
+      rewound to k = 4 with a 600 s journal TTL) measured
+      COW_BRANCH_REUSE against FULL_RERUN and NO_CHECKPOINT. Splice
+      reused 1,920 of 3,840 ancestor steps (50.0%), cut billed tokens
+      from 1,420,800 down to 734,400 (686,400 prefix tokens saved, 48.3%
+      reduction), recorded 0 prefix drift events across all 480 branches,
+      and lowered p99 tail latency from 105.34 ms (NO_CHECKPOINT) and
+      101.53 ms (FULL_RERUN) down to 61.58 ms (p95 down 42.8% from
+      85.38 ms to 48.86 ms).</p>
+
+      <p>The project includes a Next.js 15 static export UI offering an
+      interactive step-k rewind workbench on the landing page and a live
+      250 ms SSE branch lineage and token-savings control deck at
+      /control-room.</p>
+
+      <h2>Scope and Operational Notes</h2>
+
+      <p>Splice compiles into a single deployable Node.js service hosted
+      on Render where the Express wire plane serves API endpoints, SSE
+      telemetry, and the static Next.js bundle, keeping deployment and
+      health monitoring unified.</p>
+
+      <p>If you want to explore the live deployment alongside the source
+      code, open <a href="https://splice-sqvi.onrender.com" target="_blank" rel="noopener noreferrer">Try Splice</a>
+      or inspect the live lineage feed in the
+      <a href="https://splice-sqvi.onrender.com/control-room" target="_blank" rel="noopener noreferrer">Control Room</a>.</p>
+
+      <div class="case-footer-nav">
+        <a href="../projects.html" class="back-link" style="margin-bottom: 0;">
+          &#8592; Back to all 16 projects
+        </a>
+        <a
+          href="https://github.com/harishwaranvijayakumar-code/splice"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="cta-button"
+        >
+          <span>Explore repository</span>
+          <span class="cta-button__icon" aria-hidden="true">&#8599;</span>
+        </a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>Harishwaran Vijayakumar &middot; Chennai, India</span>
+      <div class="site-footer__links">
+        <a href="../engineer.html">Engineer</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../connect.html">Connect</a>
+        <a href="https://github.com/harishwaranvijayakumar-code" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://leetcode.com/u/HarryOnHeap/" target="_blank" rel="noreferrer">LeetCode</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
